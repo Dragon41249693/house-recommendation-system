@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamHome Color Palette Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #F5F1E8;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            color: #1c1917;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6B7280;
+            margin-bottom: 60px;
+            font-size: 1.1rem;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .color-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .color-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .color-swatch {
+            height: 200px;
+            width: 100%;
+        }
+
+        .color-info {
+            padding: 24px;
+        }
+
+        .color-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #1c1917;
+        }
+
+        .color-hex {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: #6B7280;
+            margin-bottom: 12px;
+        }
+
+        .color-usage {
+            font-size: 0.9rem;
+            color: #9E9E9E;
+            line-height: 1.6;
+        }
+
+        .gradient-showcase {
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            margin-bottom: 60px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .gradient-title {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            color: #1c1917;
+        }
+
+        .gradient-box {
+            height: 120px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-showcase {
+            background: white;
+            border-radius: 32px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo-container {
+            display: inline-block;
+            padding: 40px;
+            background: #F5F1E8;
+            border-radius: 24px;
+        }
+
+        .logo-container img {
+            width: 200px;
+            height: 200px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>DreamHome Color Palette</h1>
+        <p class="subtitle">Official Brand Colors & Design System</p>
+
+        <div class="color-grid">
+            <div class="color-card">
+                <div class="color-swatch" style="background: #E8DCC4;"></div>
+                <div class="color-info">
+                    <div class="color-name">Warm Beige</div>
+                    <div class="color-hex">#E8DCC4</div>
+                    <div class="color-usage">Used for backgrounds, accents, and creating a warm, inviting atmosphere
+                    </div>
+                </div>
+            </div>
+
+            <div class="color-card">
+                <div class="color-swatch" style="background: #C8B6D6;"></div>
+                <div class="color-info">
+                    <div class="color-name">Light Purple</div>
+                    <div class="color-hex">#C8B6D6</div>
+                    <div class="color-usage">Primary brand color for buttons, links, and interactive elements</div>
+                </div>
+            </div>
+
+            <div class="color-card">
+                <div class="color-swatch" style="background: #A8C5A4;"></div>
+                <div class="color-info">
+                    <div class="color-name">Sage Green</div>
+                    <div class="color-hex">#A8C5A4</div>
+                    <div class="color-usage">Secondary accent color for gradients and highlights</div>
+                </div>
+            </div>
+
+            <div class="color-card">
+                <div class="color-swatch" style="background: #9E9E9E;"></div>
+                <div class="color-info">
+                    <div class="color-name">Warm Grey</div>
+                    <div class="color-hex">#9E9E9E</div>
+                    <div class="color-usage">Neutral color for text, borders, and subtle elements</div>
+                </div>
+            </div>
+
+            <div class="color-card">
+                <div class="color-swatch" style="background: #F5F1E8;"></div>
+                <div class="color-info">
+                    <div class="color-name">Background Beige</div>
+                    <div class="color-hex">#F5F1E8</div>
+                    <div class="color-usage">Main page background color</div>
+                </div>
+            </div>
+
+            <div class="color-card">
+                <div class="color-swatch" style="background: #1c1917;"></div>
+                <div class="color-info">
+                    <div class="color-name">Dark Stone</div>
+                    <div class="color-hex">#1c1917</div>
+                    <div class="color-usage">Primary text color for maximum readability</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gradient-showcase">
+            <h2 class="gradient-title">Gradient Patterns</h2>
+
+            <div class="gradient-box" style="background: linear-gradient(to right, #C8B6D6, #A8C5A4);">
+                Primary Gradient
+            </div>
+            <p style="color: #6B7280; margin-bottom: 30px; text-align: center;">
+                <code>background: linear-gradient(to right, #C8B6D6, #A8C5A4);</code>
+            </p>
+
+            <div class="gradient-box" style="background: linear-gradient(135deg, #E8DCC4, #C8B6D6);">
+                Soft Diagonal
+            </div>
+            <p style="color: #6B7280; margin-bottom: 30px; text-align: center;">
+                <code>background: linear-gradient(135deg, #E8DCC4, #C8B6D6);</code>
+            </p>
+
+            <div class="gradient-box" style="background: linear-gradient(to bottom, #A8C5A4, #9E9E9E);">
+                Nature Gradient
+            </div>
+            <p style="color: #6B7280; text-align: center;">
+                <code>background: linear-gradient(to bottom, #A8C5A4, #9E9E9E);</code>
+            </p>
+        </div>
+
+        <div class="logo-showcase">
+            <h2 class="gradient-title" style="margin-bottom: 40px;">Official Logo</h2>
+            <div class="logo-container">
+                <img src="/logo.svg" alt="DreamHome Logo">
+            </div>
+            <p style="color: #6B7280; margin-top: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                The DreamHome logo combines a stylized house with dream cloud elements, representing our mission to help
+                people find their perfect home. The color palette reflects warmth, trust, and growth.
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>
