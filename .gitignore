@@ -46,10 +46,9 @@ coverage.xml
 Thumbs.db
 
 # Project specific
-backend/data/*.csv
 backend/*.db
 backend/app/__pycache__/
 house-frontend/node_modules/
 house-admin/node_modules/
-pictures/
+# Dataset/ is 2.2GB, leave ignored
 Dataset/
