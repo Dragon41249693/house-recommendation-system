@@ -5,7 +5,10 @@ import Home from './pages/Home';
 import Upload from './pages/Upload';
 import Dashboard from './pages/Dashboard';
 import LandlordDashboard from './pages/LandlordDashboard';
+import VerificationPortal from './pages/VerificationPortal';
+import ListingVerification from './pages/ListingVerification';
 import { SearchProvider } from './context/SearchContext';
+import MiaChatbot from './components/MiaChatbot';
 
 // Simple Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
@@ -47,6 +50,22 @@ function App() {
               }
             />
             <Route
+              path="/verify"
+              element={
+                <ProtectedRoute allowedRoles={['landlord']}>
+                  <VerificationPortal />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/verify/listing/:id"
+              element={
+                <ProtectedRoute allowedRoles={['landlord']}>
+                  <ListingVerification />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/dashboard"
               element={
                 <ProtectedRoute allowedRoles={['landlord', 'admin']}>
@@ -64,6 +83,7 @@ function App() {
             />
           </Route>
         </Routes>
+        <MiaChatbot />
       </BrowserRouter>
     </SearchProvider>
   );

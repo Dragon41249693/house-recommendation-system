@@ -16,7 +16,10 @@ columns = [row[1] for row in cursor.fetchall()]
 missing_columns = [
     ('bedroom_image', 'TEXT'),
     ('kitchen_image', 'TEXT'),
-    ('bathroom_image', 'TEXT')
+    ('bathroom_image', 'TEXT'),
+    ('has_pool', 'BOOLEAN DEFAULT 0'),
+    ('has_garage', 'BOOLEAN DEFAULT 0'),
+    ('has_gym', 'BOOLEAN DEFAULT 0')
 ]
 
 for col_name, col_type in missing_columns:

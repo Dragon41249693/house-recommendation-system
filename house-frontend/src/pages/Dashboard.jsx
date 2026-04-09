@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Home, Clock, CheckCircle, AlertCircle, Plus, MapPin, Heart, Sparkles, Zap, Shield } from 'lucide-react';
+import { Home, Clock, CheckCircle, AlertCircle, Plus, MapPin, Heart, Sparkles, Zap, Shield, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import HouseCard from '../components/HouseCard';
 
 const Dashboard = () => {
@@ -51,8 +52,8 @@ const Dashboard = () => {
     if (loading) {
         return (
             <div className="flex flex-col justify-center items-center h-[60vh] gap-4">
-                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[#a88a6d]"></div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.5em]">Synchronizing Intelligence...</p>
+                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[#8B5FBF]"></div>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.5em]">Setting the stage...</p>
             </div>
         );
     }
@@ -63,7 +64,7 @@ const Dashboard = () => {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
                 <div>
                     <div className="flex items-center gap-4 mb-4">
-                        <span className="text-[10px] font-black text-[#a88a6d] uppercase tracking-[0.5em] italic">Intelligence Console</span>
+                        <span className="text-[10px] font-black text-[#8B5FBF] uppercase tracking-[0.5em] italic">Intelligence Console</span>
                         <div className="h-px w-12 bg-gray-200"></div>
                     </div>
                     <h1 className="text-6xl font-black text-gray-900 font-serif italic tracking-tighter mb-4">Welcome, {firstName}</h1>
@@ -72,7 +73,7 @@ const Dashboard = () => {
                 {role === 'landlord' && (
                     <Link
                         to="/upload"
-                        className="group flex items-center gap-4 bg-[#1c1917] text-white px-10 py-6 rounded-[2.5rem] font-black uppercase tracking-widest text-[10px] hover:bg-[#a88a6d] transition-all shadow-2xl hover:shadow-[#a88a6d]/40"
+                        className="group flex items-center gap-4 bg-[#1c1917] text-white px-10 py-6 rounded-[2.5rem] font-black uppercase tracking-widest text-[10px] hover:bg-[#8B5FBF] transition-all shadow-2xl hover:shadow-[#8B5FBF]/40"
                     >
                         <Plus className="w-5 h-5 transition-transform group-hover:rotate-180 duration-500" />
                         New Verification
@@ -103,7 +104,7 @@ const Dashboard = () => {
                     </div>
                     <div className="relative z-10">
                         <div className="flex items-center gap-4 mb-10">
-                            <Shield className="text-[#a88a6d]" size={24} />
+                            <Shield className="text-[#8B5FBF]" size={24} />
                             <h2 className="text-3xl font-black font-serif italic tracking-tighter">Your Architectural Identity</h2>
                         </div>
                         <div className="space-y-8">
@@ -113,7 +114,7 @@ const Dashboard = () => {
                                     <span>82% Consistency</span>
                                 </div>
                                 <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                                    <div className="h-full bg-[#a88a6d]" style={{ width: '82%' }}></div>
+                                    <div className="h-full bg-[#8B5FBF]" style={{ width: '82%' }}></div>
                                 </div>
                             </div>
                             <div>
@@ -138,15 +139,15 @@ const Dashboard = () => {
                     <h3 className="text-2xl font-black text-gray-900 dark:text-white font-serif italic tracking-tighter mb-10">Neural Suggestions</h3>
                     <div className="space-y-6">
                         {[1, 2, 3].map(i => (
-                            <div key={i} className="flex items-center gap-6 p-6 bg-white dark:bg-black/20 rounded-3xl shadow-sm border border-gray-100 dark:border-white/5 group hover:border-[#a88a6d] transition-all">
+                            <div key={i} className="flex items-center gap-6 p-6 bg-white dark:bg-black/20 rounded-3xl shadow-sm border border-gray-100 dark:border-white/5 group hover:border-[#8B5FBF] transition-all">
                                 <div className="w-12 h-12 bg-gray-50 dark:bg-white/10 rounded-2xl flex items-center justify-center">
-                                    <Zap size={18} className="text-[#a88a6d]" />
+                                    <Zap size={18} className="text-[#8B5FBF]" />
                                 </div>
                                 <div className="flex-grow">
                                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 italic">Optimization Vector {i}</p>
                                     <p className="text-sm font-bold text-gray-900 dark:text-white">Explore {i === 1 ? 'High-Ceiling Lofts' : i === 2 ? 'Sustainable Glass Houses' : 'Vintage Terraces'}</p>
                                 </div>
-                                <ArrowRight className="text-gray-300 group-hover:text-[#a88a6d] transition-all" size={20} />
+                                <ArrowRight className="text-gray-300 group-hover:text-[#8B5FBF] transition-all" size={20} />
                             </div>
                         ))}
                     </div>
@@ -197,50 +198,163 @@ const Dashboard = () => {
                 </div>
             )}
 
-            {/* Landlord Specific: Active Listings */}
-            {role === 'landlord' && (
+            {/* Admin Specific: Room Verification Dashboard */}
+            {role === 'admin' && (
                 <div className="space-y-12 pt-24 border-t border-gray-100 dark:border-white/5">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tighter font-serif italic">Portfolio Holdings</h2>
-                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] bg-[#a88a6d]/10 text-[#a88a6d] px-6 py-3 rounded-full">Verified Control</span>
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600">
+                                <Shield className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h1 className="text-4xl font-black text-gray-900 dark:text-white uppercase tracking-tighter font-serif italic leading-none">Neural Audit Dashboard</h1>
+                                <p className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.3em] mt-2">Manage Room Classification Compliance</p>
+                            </div>
+                        </div>
+                        <div className="px-6 py-2 bg-indigo-500/10 text-indigo-500 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20">
+                            Central Intelligence Control
+                        </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                        {listings.map((listing) => (
-                            <div key={listing.id} className="bg-white dark:bg-[#1c1917] rounded-[3rem] overflow-hidden shadow-xl border border-gray-100 dark:border-white/5 group transition-all duration-500 hover:-translate-y-2">
-                                <div className="relative h-64 overflow-hidden">
-                                    <img
-                                        src={listing.image_url || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80"}
-                                        className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                                        alt={listing.title}
-                                    />
-                                    <div className="absolute top-6 right-6">
-                                        <div className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2 shadow-lg backdrop-blur-md ${listing.status === 'approved'
-                                            ? 'bg-green-500/90 text-white'
-                                            : 'bg-amber-500/90 text-white'
-                                            }`}>
-                                            {listing.status === 'approved' ? <CheckCircle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                                            {listing.status}
-                                        </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        {/* Audit Feed */}
+                        <div className="space-y-6">
+                            <h3 className="text-[11px] font-black text-gray-400 uppercase tracking-[0.4em] ml-1">Live Audit Queue</h3>
+                            <div className="grid gap-6">
+                                {verifications.length === 0 ? (
+                                    <div className="p-20 text-center bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-100 opacity-50">
+                                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">All Nodes Synchronized. No pending audits.</p>
                                     </div>
-                                    <div className="absolute bottom-6 left-6">
-                                        <div className="bg-white/95 dark:bg-[#1c1917]/95 backdrop-blur px-5 py-2 rounded-2xl shadow-xl">
-                                            <span className="text-xl font-black text-[#a88a6d] font-serif tracking-tighter">${listing.price.toLocaleString()}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="p-10">
-                                    <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2 truncate uppercase tracking-tight font-serif italic">{listing.title}</h3>
-                                    <p className="text-gray-500 text-sm mb-8 line-clamp-2 leading-relaxed">
-                                        {listing.description}
-                                    </p>
-                                    <div className="flex items-center justify-between pt-8 border-t border-gray-50 dark:border-white/5">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{listing.house_type}</p>
-                                        <button className="text-[10px] font-black text-[#a88a6d] uppercase tracking-[0.2em] hover:text-black dark:hover:text-white transition-colors">Manage →</button>
-                                    </div>
-                                </div>
+                                ) : (
+                                    verifications.map((v) => (
+                                        <motion.div
+                                            key={v.id}
+                                            layout
+                                            initial={{ opacity: 0, scale: 0.95 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            className={`p-6 rounded-[2.5rem] border transition-all ${selectedAudit?.id === v.id ? 'bg-[#1c1917] border-[#8B5FBF] shadow-2xl scale-105' : 'bg-white border-gray-50 hover:border-gray-200'} cursor-pointer`}
+                                            onClick={() => setSelectedAudit(v)}
+                                        >
+                                            <div className="flex gap-6 items-start">
+                                                <div className="w-24 h-24 rounded-3xl overflow-hidden border border-gray-100">
+                                                    <img src={v.image_url} className="w-full h-full object-cover" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <div className="flex justify-between items-center mb-2">
+                                                        <span className="text-[9px] font-black text-[#8B5FBF] uppercase tracking-widest">Listing #{v.listing_id}</span>
+                                                        <div className={`px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest ${v.status === 'approved' ? 'bg-green-100 text-green-600' : v.status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}`}>
+                                                            {v.status}
+                                                        </div>
+                                                    </div>
+                                                    <h4 className={`text-lg font-black leading-none mb-1 ${selectedAudit?.id === v.id ? 'text-white' : 'text-gray-900'}`}>{v.room_type_label}</h4>
+                                                    <p className={`text-[10px] font-bold uppercase tracking-widest ${selectedAudit?.id === v.id ? 'text-gray-400' : 'text-gray-400'}`}>Target: {v.room_expected}</p>
+
+                                                    <div className="mt-4 flex items-center gap-3">
+                                                        <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                                            <div className="h-full bg-green-500" style={{ width: `${v.confidence * 100}%` }}></div>
+                                                        </div>
+                                                        <span className={`text-[9px] font-black ${selectedAudit?.id === v.id ? 'text-white' : 'text-gray-900'}`}>{(v.confidence * 100).toFixed(0)}%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </motion.div>
+                                    ))
+                                )}
                             </div>
-                        ))}
+                        </div>
+
+                        {/* Detailed Audit Inspection */}
+                        <div className="sticky top-12 h-fit">
+                            <h3 className="text-[11px] font-black text-gray-400 uppercase tracking-[0.4em] ml-1 mb-6">Quantum Asset Inspection</h3>
+                            <AnimatePresence mode="wait">
+                                {selectedAudit ? (
+                                    <motion.div
+                                        key={selectedAudit.id}
+                                        initial={{ opacity: 0, x: 20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                        className="bg-white rounded-[3.5rem] p-10 border border-gray-100 shadow-2xl relative overflow-hidden"
+                                    >
+                                        {/* Heatmap Layer */}
+                                        <div className="relative aspect-video rounded-[2rem] overflow-hidden mb-8 group">
+                                            <img src={selectedAudit.image_url} className="w-full h-full object-cover" />
+                                            {selectedAudit.heatmap_url && (
+                                                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-white shadow-2xl p-4">
+                                                    <img src={selectedAudit.heatmap_url} className="w-full h-full object-contain rounded-xl" title="CNN Visual Attention" />
+                                                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-stone-900/90 text-white text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-full whitespace-nowrap backdrop-blur-md">
+                                                        CNN Gradient Attention Map
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-10">
+                                            <div className="grid grid-cols-2 gap-8">
+                                                <div className="p-6 bg-gray-50 rounded-[2rem] border border-gray-100">
+                                                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Landlord Label</p>
+                                                    <p className="text-xl font-black text-gray-900">{selectedAudit.room_expected}</p>
+                                                </div>
+                                                <div className="p-6 bg-indigo-500/5 rounded-[2rem] border border-indigo-500/10">
+                                                    <p className="text-[9px] font-black text-indigo-500 uppercase tracking-widest mb-1">CNN Prediction</p>
+                                                    <p className="text-xl font-black text-indigo-700 italic">{selectedAudit.room_predicted}</p>
+                                                </div>
+                                            </div>
+
+                                            {/* Feature Tag Bar */}
+                                            {selectedAudit.detected_features && (
+                                                <div className="p-6 bg-white border border-gray-100 rounded-[2.5rem]">
+                                                    <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4">Identified Object Vectors</p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {selectedAudit.detected_features.split(', ').map((tag, i) => (
+                                                            <span key={i} className="px-4 py-1.5 bg-gray-50 text-[10px] font-black text-gray-500 rounded-full border border-gray-100 uppercase tracking-widest">
+                                                                {tag}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <div className="p-8 bg-stone-900 rounded-[2.5rem] text-white overflow-hidden relative">
+                                                <div className="absolute top-0 right-0 p-8 opacity-10">
+                                                    <Sparkles size={100} />
+                                                </div>
+                                                <div className="relative z-10">
+                                                    <h5 className="text-[10px] font-black text-[#8B5FBF] uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                        <Shield size={12} /> Model Reasoning Engine
+                                                    </h5>
+                                                    <p className="text-sm font-medium italic leading-relaxed text-gray-300">
+                                                        "{selectedAudit.model_explanation}"
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex gap-4">
+                                                <button
+                                                    onClick={() => handleAuditSubmit(selectedAudit.id, 'approved')}
+                                                    className="flex-1 py-6 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-[2rem] font-black uppercase tracking-widest text-[10px] shadow-2xl hover:scale-105 transition-all shadow-green-500/20"
+                                                >
+                                                    Approve Audit
+                                                </button>
+                                                <button
+                                                    onClick={() => handleAuditSubmit(selectedAudit.id, 'rejected')}
+                                                    className="flex-1 py-6 bg-white text-red-500 border border-red-500/20 rounded-[2rem] font-black uppercase tracking-widest text-[10px] hover:bg-red-50 transition-all shadow-xl"
+                                                >
+                                                    Reject Audit
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                ) : (
+                                    <div className="bg-gray-50 h-[600px] rounded-[3.5rem] border-2 border-dashed border-gray-100 flex flex-col items-center justify-center p-12 text-center">
+                                        <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center text-gray-200 mb-6 animate-pulse">
+                                            <Search size={40} />
+                                        </div>
+                                        <h4 className="text-lg font-black text-gray-400 font-serif italic mb-2 tracking-tight">Synchronizing...</h4>
+                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Select an entity from the audit queue to inspect its neural footprint.</p>
+                                    </div>
+                                )}
+                            </AnimatePresence>
+                        </div>
                     </div>
                 </div>
             )}

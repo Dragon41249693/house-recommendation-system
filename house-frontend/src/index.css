@@ -2,8 +2,34 @@
 
 @layer base {
   body {
-    @apply antialiased text-gray-900 dark:text-gray-100;
-    @apply bg-[#f2ede4] dark:bg-[#121110];
-    transition: background-color 0.3s ease, color 0.3s ease;
+    @apply antialiased text-stone-100;
+    @apply bg-[#0a0a0a];
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  @keyframes scan {
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(240px);
+    }
+  }
+
+  .animate-scan {
+    animation: scan 3s ease-in-out infinite;
   }
 }

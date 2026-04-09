@@ -1,40 +1,45 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { User, Shield, Lock, Unlock, Mail } from 'lucide-react';
+import { User, Shield, Lock, Unlock, Mail, Bell } from 'lucide-react';
 
 const UserManagement = () => {
+    const navigate = useNavigate();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchUsers = async () => {
-            try {
-                const token = localStorage.getItem('admin_token');
-                if (!token) {
-                    window.location.href = '/login';
-                    return;
-                }
+            const token = localStorage.getItem('admin_token');
+            if (!token) return navigate('/login');
 
-                const response = await axios.get('http://127.0.0.1:8000/admin/users', {
+            try {
+                const response = await axios.get('/api/admin/users', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 setUsers(response.data);
                 setLoading(false);
             } catch (error) {
                 console.error("User fetch error", error);
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_role');
+                    localStorage.removeItem('admin_name');
+                    navigate('/login');
+                }
                 setLoading(false);
             }
         };
 
         fetchUsers();
-    }, []);
+    }, [navigate]);
 
     const toggleStatus = async (id, currentStatus) => {
         try {
             const token = localStorage.getItem('admin_token');
             const newStatus = !currentStatus;
 
-            await axios.patch(`http://127.0.0.1:8000/admin/users/${id}/status`, null, {
+            await axios.patch(`/api/admin/users/${id}/status`, null, {
                 params: { is_active: newStatus },
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -44,7 +49,34 @@ const UserManagement = () => {
             ));
         } catch (error) {
             console.error("Status update failed", error);
-            alert("Failed to update user status.");
+            if (error.response?.status === 401) {
+                localStorage.clear();
+                navigate('/login');
+            } else {
+                alert("Failed to update user status.");
+            }
+        }
+    };
+
+    const handleNotify = async (user) => {
+        const title = window.prompt(`Enter notification title for ${user.first_name}:`);
+        if (!title) return;
+        const message = window.prompt(`Enter message:`);
+        if (!message) return;
+
+        try {
+            const token = localStorage.getItem('admin_token');
+            await axios.post(`/api/admin/notifications`, { 
+                user_id: user.id, 
+                title, 
+                message 
+            }, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            alert("Notification sent successfully!");
+        } catch (error) {
+            console.error("Failed to send notification", error);
+            alert("Error sending notification. Please try again.");
         }
     };
 
@@ -61,7 +93,8 @@ const UserManagement = () => {
                         <tr>
                             <th className="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest">User</th>
                             <th className="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest">Role</th>
-                            <th className="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest">Status</th>
+                            <th className="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-center">Managed Assets</th>
+                            <th className="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest">Joined</th>
                             <th className="px-6 py-4 text-[10px] font-bold text-stone-500 uppercase tracking-widest text-right">Actions</th>
                         </tr>
                     </thead>
@@ -93,17 +126,36 @@ const UserManagement = () => {
                                         {user.is_active ? 'Active' : 'Disabled'}
                                     </span>
                                 </td>
+                                <td className="px-6 py-4 text-center">
+                                    <div className="text-[10px] font-black text-stone-100 bg-stone-800 px-2 py-1 rounded inline-block">
+                                        {user.listing_count}
+                                    </div>
+                                </td>
+                                <td className="px-6 py-4">
+                                    <div className="text-[10px] font-black text-stone-500 uppercase tracking-widest">
+                                        {new Date(user.created_at).toLocaleDateString()}
+                                    </div>
+                                </td>
                                 <td className="px-6 py-4 text-right">
-                                    <button
-                                        onClick={() => toggleStatus(user.id, user.is_active)}
-                                        className={`p-2 rounded-lg transition-all ${user.is_active
-                                            ? 'text-stone-500 hover:text-red-400 hover:bg-red-500/10'
-                                            : 'text-stone-500 hover:text-emerald-400 hover:bg-emerald-500/10'
-                                            }`}
-                                        title={user.is_active ? "Disable Account" : "Enable Account"}
-                                    >
-                                        {user.is_active ? <Lock size={16} /> : <Unlock size={16} />}
-                                    </button>
+                                    <div className="flex justify-end gap-2">
+                                        <button
+                                            onClick={() => handleNotify(user)}
+                                            className="p-2 text-stone-500 hover:text-[#a88a6d] hover:bg-[#a88a6d]/10 rounded-lg transition-all"
+                                            title="Send Notification"
+                                        >
+                                            <Bell size={16} />
+                                        </button>
+                                        <button
+                                            onClick={() => toggleStatus(user.id, user.is_active)}
+                                            className={`p-2 rounded-lg transition-all ${user.is_active
+                                                ? 'text-stone-500 hover:text-red-400 hover:bg-red-500/10'
+                                                : 'text-stone-500 hover:text-emerald-400 hover:bg-emerald-500/10'
+                                                }`}
+                                            title={user.is_active ? "Disable Account" : "Enable Account"}
+                                        >
+                                            {user.is_active ? <Lock size={16} /> : <Unlock size={16} />}
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}

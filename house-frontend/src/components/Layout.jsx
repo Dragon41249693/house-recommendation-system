@@ -1,8 +1,10 @@
-import { LogOut, ShoppingBag, X, Trash2, Search, MapPin, Building2, DollarSign, ChevronDown, LayoutDashboard } from 'lucide-react';
+import { LogOut, ShoppingBag, X, Trash2, Search, MapPin, Building2, DollarSign, ChevronDown, LayoutDashboard, Download, QrCode, Smartphone } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearch } from '../context/SearchContext';
+import { QRCodeSVG } from 'qrcode.react';
+import ScannerModal from './ScannerModal';
 
 const Layout = () => {
     const location = useLocation();
@@ -12,6 +14,36 @@ const Layout = () => {
         country, setCountry
     } = useSearch();
 
+    const [deferredPrompt, setDeferredPrompt] = useState(null);
+    const [qrModalOpen, setQrModalOpen] = useState(false);
+    const [scannerModalOpen, setScannerModalOpen] = useState(false);
+    const [isInstalled, setIsInstalled] = useState(false);
+
+    useEffect(() => {
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            setDeferredPrompt(e);
+        });
+
+        window.addEventListener('appinstalled', () => {
+            setDeferredPrompt(null);
+            setIsInstalled(true);
+        });
+
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            setIsInstalled(true);
+        }
+    }, []);
+
+    const handleInstall = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            setDeferredPrompt(null);
+        }
+    };
+
     const email = localStorage.getItem('email');
     const role = localStorage.getItem('role');
     const [basketOpen, setBasketOpen] = useState(false);
@@ -19,17 +51,21 @@ const Layout = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const COUNTRIES = [
-        { name: 'USA', flag: '🇺🇸', zipPrefix: '10' },
-        { name: 'UK', flag: '🇬🇧', zipPrefix: 'SW' },
-        { name: 'Canada', flag: '🇨🇦', zipPrefix: 'M5' },
-        { name: 'Germany', flag: '🇩🇪', zipPrefix: '10' },
-        { name: 'France', flag: '🇫🇷', zipPrefix: '75' }
+        { name: 'Nairobi', flag: '🇰🇪', zipPrefix: '00100' },
+        { name: 'Mombasa', flag: '🇰🇪', zipPrefix: '80100' },
+        { name: 'Kisumu', flag: '🇰🇪', zipPrefix: '40100' },
+        { name: 'Nakuru', flag: '🇰🇪', zipPrefix: '20100' },
+        { name: 'Eldoret', flag: '🇰🇪', zipPrefix: '30100' }
     ];
 
     useEffect(() => {
         const handleStorageChange = () => {
-            const saved = localStorage.getItem('savedHouses');
-            setSavedHouses(saved ? JSON.parse(saved) : []);
+            try {
+                const saved = localStorage.getItem('savedHouses');
+                setSavedHouses(saved ? JSON.parse(saved) : []);
+            } catch (e) {
+                console.error("Failed to parse savedHouses in storage listener:", e);
+            }
         };
         window.addEventListener('storage', handleStorageChange);
         window.addEventListener('favoritesUpdated', handleStorageChange);
@@ -46,15 +82,13 @@ const Layout = () => {
     }, []);
 
     const handleSignOut = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
-        localStorage.removeItem('email');
-        localStorage.removeItem('firstName');
+        localStorage.clear();
+        sessionStorage.clear();
         navigate('/');
     };
 
     const isSearchPage = location.pathname === '/search';
-    const isLandlordPortal = location.pathname.startsWith('/dashboard/landlord');
+    const isLandlordPortal = location.pathname.startsWith('/dashboard/landlord') || location.pathname === '/upload';
 
     return (
         <div className="min-h-screen flex flex-col font-sans bg-white">
@@ -76,8 +110,8 @@ const Layout = () => {
                                         About us
                                     </button>
                                     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-6 opacity-0 translate-y-4 pointer-events-none group-hover/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:pointer-events-auto transition-all duration-500 z-[100]">
-                                        <div className="bg-white rounded-[2.5rem] shadow-2xl border border-stone-100 p-8 w-96">
-                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#0d9488] mb-4">Our Mission</h4>
+                                        <div className="bg-white rounded-[2.5rem] shadow-2xl border border-stone-100 p-8 w-96 text-left">
+                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#8B5FBF] mb-4">Our Mission</h4>
                                             <p className="text-xs text-stone-500 leading-relaxed font-medium mb-6">
                                                 We're redefining the search for home using quantum matching algorithms and architectural excellence.
                                             </p>
@@ -120,10 +154,10 @@ const Layout = () => {
                                                             setLocationDropdownOpen(false);
                                                             navigate('/search');
                                                         }}
-                                                        className="w-full text-left px-5 py-3 rounded-xl hover:bg-[#0d9488]/5 transition-colors flex items-center gap-3 group"
+                                                        className="w-full text-left px-5 py-3 rounded-xl hover:bg-[#8B5FBF]/5 transition-colors flex items-center gap-3 group"
                                                     >
                                                         <span className="text-lg">{c.flag}</span>
-                                                        <span className={`text-[11px] font-black uppercase tracking-widest ${country === c.name ? 'text-[#0d9488]' : 'text-stone-600 group-hover:text-stone-900'}`}>
+                                                        <span className={`text-[11px] font-black uppercase tracking-widest ${country === c.name ? 'text-[#8B5FBF]' : 'text-stone-600 group-hover:text-stone-900'}`}>
                                                             {c.name}
                                                         </span>
                                                     </button>
@@ -141,11 +175,11 @@ const Layout = () => {
                                         Contacts
                                     </button>
                                     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-6 opacity-0 translate-y-4 pointer-events-none group-hover/nav:opacity-100 group-hover/nav:translate-y-0 group-hover/nav:pointer-events-auto transition-all duration-500 z-[100]">
-                                        <div className="bg-[#1c1917] rounded-[2.5rem] shadow-2xl p-8 w-80 text-white">
-                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#2dd4bf] mb-6">Concierge Services</h4>
+                                        <div className="bg-[#1c1917] rounded-[2.5rem] shadow-2xl p-8 w-80 text-white text-left">
+                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#C8B6D6] mb-6">Concierge Services</h4>
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#2dd4bf]">
+                                                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#C8B6D6]">
                                                         <Building2 size={18} />
                                                     </div>
                                                     <div>
@@ -154,7 +188,7 @@ const Layout = () => {
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#2dd4bf]">
+                                                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#C8B6D6]">
                                                         <ShoppingBag size={18} />
                                                     </div>
                                                     <div>
@@ -171,10 +205,10 @@ const Layout = () => {
                                 {(role === 'landlord' || role === 'admin') && (
                                     <Link
                                         to="/dashboard/landlord"
-                                        className={`flex items-center gap-2 text-[13px] font-black uppercase tracking-[0.3em] transition-all duration-300 hover:scale-105 ${isSearchPage ? 'text-[#2dd4bf]' : 'text-[#0d9488]'}`}
+                                        className={`flex items-center gap-2 text-[13px] font-black uppercase tracking-[0.3em] transition-all duration-300 hover:scale-105 ${isSearchPage ? 'text-[#C8B6D6]' : 'text-[#8B5FBF]'}`}
                                     >
                                         <LayoutDashboard size={14} />
-                                        <span>Manage</span>
+                                        <span>Manage Portfolio</span>
                                     </Link>
                                 )}
                             </div>
@@ -187,7 +221,7 @@ const Layout = () => {
                                 >
                                     <ShoppingBag size={22} strokeWidth={1.5} />
                                     {savedHouses?.length > 0 && (
-                                        <span className="absolute top-1 right-1 bg-[#0d9488] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
+                                        <span className="absolute top-1 right-1 bg-[#8B5FBF] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
                                             {savedHouses.length}
                                         </span>
                                     )}
@@ -196,17 +230,46 @@ const Layout = () => {
                                 {email ? (
                                     <button
                                         onClick={handleSignOut}
-                                        className="hidden sm:block bg-white text-stone-900 px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest hover:bg-[#0d9488] hover:text-white transition-all shadow-lg shadow-stone-200/50"
+                                        className="hidden sm:block bg-white text-stone-900 px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest hover:bg-[#8B5FBF] hover:text-white transition-all shadow-lg shadow-stone-200/50"
                                     >
                                         Sign Out
                                     </button>
                                 ) : (
                                     <Link
                                         to="/login"
-                                        className="hidden sm:block bg-white text-stone-900 px-8 py-3 rounded-full text-[12px] font-black uppercase tracking-widest hover:bg-[#0d9488] hover:text-white transition-all shadow-lg active:scale-95"
+                                        className="hidden sm:block bg-white text-stone-900 px-8 py-3 rounded-full text-[12px] font-black uppercase tracking-widest hover:bg-[#8B5FBF] hover:text-white transition-all shadow-lg active:scale-95"
                                     >
                                         Try Now
                                     </Link>
+                                )}
+
+                                {/* App Install / QR Button */}
+                                {!isInstalled && (
+                                    <button
+                                        onClick={() => setQrModalOpen(true)}
+                                        className={`p-2.5 rounded-xl transition-all outline-none border ${isSearchPage ? 'text-[#C8B6D6] border-white/20 hover:bg-white/10' : 'text-[#8B5FBF] border-[#8B5FBF]/20 hover:bg-[#8B5FBF]/5'}`}
+                                        title="Get Mobile App"
+                                    >
+                                        <Smartphone size={22} strokeWidth={1.5} />
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={() => setScannerModalOpen(true)}
+                                    className={`p-2.5 rounded-xl transition-all outline-none border ${isSearchPage ? 'text-white border-white/20 hover:bg-white/10' : 'text-stone-900 border-stone-100 hover:bg-stone-50'}`}
+                                    title="Scan Property Code"
+                                >
+                                    <QrCode size={22} strokeWidth={1.5} />
+                                </button>
+
+                                {deferredPrompt && (
+                                    <button
+                                        onClick={handleInstall}
+                                        className="hidden md:flex items-center gap-2 bg-[#8B5FBF] text-white px-5 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest hover:bg-[#7a4fa3] transition-all shadow-lg shadow-[#8B5FBF]/20"
+                                    >
+                                        <Download size={14} />
+                                        Install
+                                    </button>
                                 )}
 
                                 {/* Mobile Menu Toggle */}
@@ -240,7 +303,7 @@ const Layout = () => {
                                                 <button className="text-xl font-black text-stone-900 text-left">About Us</button>
                                                 <button className="text-xl font-black text-stone-900 text-left">Concierge</button>
                                                 {(role === 'landlord' || role === 'admin') && (
-                                                    <Link to="/dashboard/landlord" onClick={() => setMobileMenuOpen(false)} className="text-xl font-black text-[#0d9488] text-left">Manage Portfolio</Link>
+                                                    <Link to="/dashboard/landlord" onClick={() => setMobileMenuOpen(false)} className="text-xl font-black text-[#8B5FBF] text-left">Manage Portfolio</Link>
                                                 )}
                                             </div>
                                         </div>
@@ -251,6 +314,32 @@ const Layout = () => {
                                                 <button onClick={handleSignOut} className="w-full py-4 bg-red-50 text-red-500 rounded-2xl text-[11px] font-black uppercase tracking-widest">Sign Out</button>
                                             ) : (
                                                 <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block w-full py-4 bg-stone-900 text-white text-center rounded-2xl text-[11px] font-black uppercase tracking-widest shadow-xl">Get Started</Link>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-6">
+                                            <p className="text-[10px] font-black text-stone-300 uppercase tracking-widest">App</p>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <button
+                                                    onClick={() => { setMobileMenuOpen(false); setQrModalOpen(true); }}
+                                                    className="py-4 bg-[#8B5FBF]/10 text-[#8B5FBF] rounded-2xl text-[10px] font-black uppercase tracking-widest border border-[#8B5FBF]/20 flex items-center justify-center gap-2"
+                                                >
+                                                    <Smartphone size={16} /> Get App
+                                                </button>
+                                                <button
+                                                    onClick={() => { setMobileMenuOpen(false); setScannerModalOpen(true); }}
+                                                    className="py-4 bg-stone-100 text-stone-900 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-stone-200 flex items-center justify-center gap-2"
+                                                >
+                                                    <QrCode size={16} /> Scan
+                                                </button>
+                                            </div>
+                                            {deferredPrompt && (
+                                                <button
+                                                    onClick={() => { setMobileMenuOpen(false); handleInstall(); }}
+                                                    className="w-full py-4 bg-[#8B5FBF] text-white rounded-2xl text-[11px] font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-[#8B5FBF]/20"
+                                                >
+                                                    <Download size={16} /> Install Now
+                                                </button>
                                             )}
                                         </div>
                                     </div>
@@ -277,7 +366,9 @@ const Layout = () => {
                                             <div key={house.house_id} className="flex gap-4 p-4 rounded-3xl bg-stone-50 border border-transparent hover:border-[#0d9488]/30 transition-all group">
                                                 <img src={house.image_url || `http://localhost:8000/images/${house.house_id}.jpg`} className="w-20 h-20 rounded-2xl object-cover" />
                                                 <div className="flex-grow flex flex-col justify-center">
-                                                    <h4 className="text-lg font-black text-stone-900 font-serif italic leading-none mb-1">${house.price.toLocaleString()}</h4>
+                                                    <h4 className="text-lg font-black text-stone-900 font-serif italic leading-none mb-1">
+                                                        KSh ${(house.price * 130).toLocaleString()}
+                                                    </h4>
                                                     <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">ZIP {house.zipcode}</p>
                                                     <button onClick={() => {
                                                         const next = savedHouses.filter(h => h.house_id !== house.house_id);
@@ -311,7 +402,7 @@ const Layout = () => {
 
                             {/* About Us Section */}
                             <div id="about-us" className="scroll-mt-32 max-w-3xl mx-auto mb-12">
-                                <h4 className="text-white text-xs font-black uppercase tracking-[0.4em] mb-4 text-[#2dd4bf]">About Us</h4>
+                                <h4 className="text-white text-xs font-black uppercase tracking-[0.4em] mb-4 text-[#C8B6D6]">About Us</h4>
                                 <p className="text-sm leading-relaxed tracking-widest uppercase font-bold opacity-40 italic">
                                     Trusted by the people, for the people. Finding roots since 2026. <br />
                                     We specialize in ultra-modern coastal living, curating the finest vistas <br />
@@ -319,40 +410,121 @@ const Layout = () => {
                                 </p>
                             </div>
 
-                            {/* Contacts Section */}
-                            <div id="contacts" className="scroll-mt-32 w-full max-w-lg mx-auto bg-white/5 p-8 rounded-[3rem] border border-white/10">
-                                <h4 className="text-white text-xs font-black uppercase tracking-[0.4em] mb-6 text-[#2dd4bf]">Get In Touch</h4>
-                                <div className="grid grid-cols-2 gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-white/60">
-                                    <div>
-                                        <p className="text-[#2dd4bf] mb-2">Concierge</p>
-                                        <p>+1 (800) DREAM-HOME</p>
+                            {/* Contacts & App Section */}
+                            <div className="grid md:grid-cols-2 gap-8 w-full max-w-4xl mx-auto">
+                                <div id="contacts" className="scroll-mt-32 bg-white/5 p-8 rounded-[3rem] border border-white/10 text-left">
+                                    <h4 className="text-white text-xs font-black uppercase tracking-[0.4em] mb-6 text-[#C8B6D6]">Get In Touch</h4>
+                                    <div className="grid grid-cols-2 gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-white/60">
+                                        <div>
+                                            <p className="text-[#C8B6D6] mb-2">Concierge</p>
+                                            <p>+1 (800) DREAM-HOME</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[#C8B6D6] mb-2">Direct Mail</p>
+                                            <p>hello@dreamhome.com</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-gradient-to-br from-[#8B5FBF]/20 to-transparent p-8 rounded-[3rem] border border-[#8B5FBF]/20 text-left flex items-center gap-8 group cursor-pointer" onClick={() => setQrModalOpen(true)}>
+                                    <div className="bg-white p-3 rounded-2xl shrink-0 group-hover:scale-110 transition-transform">
+                                        <QRCodeSVG value={window.location.origin} size={80} />
                                     </div>
                                     <div>
-                                        <p className="text-[#2dd4bf] mb-2">Direct Mail</p>
-                                        <p>hello@dreamhome.com</p>
+                                        <h4 className="text-white text-xs font-black uppercase tracking-[0.3em] mb-2">Get the App</h4>
+                                        <p className="text-[9px] text-white/40 font-bold leading-relaxed uppercase tracking-widest">
+                                            Scan to open on mobile <br />
+                                            & install DreamHome.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="flex justify-center flex-wrap gap-x-16 gap-y-6 mb-16 text-[10px] font-black uppercase tracking-[0.4em]">
-                            <Link to="#" className="text-white hover:text-[#2dd4bf] transition-colors relative group">
-                                Safety <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#2dd4bf] group-hover:w-full transition-all"></span>
+                            <Link to="#" className="text-white hover:text-[#C8B6D6] transition-colors relative group">
+                                Safety <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#C8B6D6] group-hover:w-full transition-all"></span>
                             </Link>
-                            <Link to="#" className="text-white hover:text-[#2dd4bf] transition-colors relative group">
-                                Privacy <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#2dd4bf] group-hover:w-full transition-all"></span>
+                            <Link to="#" className="text-white hover:text-[#C8B6D6] transition-colors relative group">
+                                Privacy <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#C8B6D6] group-hover:w-full transition-all"></span>
                             </Link>
-                            <Link to="#" className="text-white hover:text-[#2dd4bf] transition-colors relative group">
-                                Terms <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#2dd4bf] group-hover:w-full transition-all"></span>
+                            <Link to="#" className="text-white hover:text-[#C8B6D6] transition-colors relative group">
+                                Terms <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#C8B6D6] group-hover:w-full transition-all"></span>
                             </Link>
-                            <Link to="#" className="text-white hover:text-[#2dd4bf] transition-colors relative group">
-                                Status <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#2dd4bf] group-hover:w-full transition-all"></span>
+                            <Link to="/dashboard/landlord?action=add" className="text-white hover:text-[#C8B6D6] transition-colors relative group">
+                                Status <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[#C8B6D6] group-hover:w-full transition-all"></span>
                             </Link>
                         </div>
                         <div className="text-[9px] font-mono uppercase tracking-[0.4em] opacity-30">© 2026 DreamHome Ground Recommender. All Rights Reserved.</div>
                     </div>
                 </footer>
             )}
+
+            {/* QR Code Discovery Modal */}
+            <AnimatePresence>
+                {qrModalOpen && (
+                    <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setQrModalOpen(false)}
+                            className="absolute inset-0 bg-stone-900/90 backdrop-blur-xl"
+                        />
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                            className="relative bg-white rounded-[3rem] p-12 max-w-sm w-full text-center shadow-2xl border border-stone-100"
+                        >
+                            <button
+                                onClick={() => setQrModalOpen(false)}
+                                className="absolute top-6 right-6 p-2 text-stone-400 hover:text-stone-900 transition-colors"
+                            >
+                                <X size={20} />
+                            </button>
+
+                            <div className="mb-8">
+                                <div className="w-20 h-20 bg-stone-100 rounded-3xl flex items-center justify-center mx-auto mb-6 text-[#8B5FBF]">
+                                    <Smartphone size={32} />
+                                </div>
+                                <h3 className="text-3xl font-black text-stone-900 tracking-tighter italic font-serif leading-none mb-3">Install App.</h3>
+                                <p className="text-stone-500 text-[11px] font-bold uppercase tracking-widest px-4">
+                                    Scan this code with your phone camera to open DreamHome on mobile and install it.
+                                </p>
+                            </div>
+
+                            <div className="bg-stone-50 p-8 rounded-[2rem] border-2 border-stone-100 inline-block mb-8 relative group">
+                                <QRCodeSVG
+                                    value={window.location.origin}
+                                    size={200}
+                                    fgColor="#1c1917"
+                                    level="H"
+                                    includeMargin={false}
+                                />
+                                <div className="absolute inset-0 flex items-center justify-center bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity rounded-[2rem]">
+                                    <div className="bg-[#8B5FBF] text-white p-3 rounded-full shadow-lg">
+                                        <QrCode size={24} />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">
+                                    <p className="text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2">
+                                        <Download size={12} /> PWA Technology Enabled
+                                    </p>
+                                </div>
+                                <p className="text-[9px] text-stone-400 font-bold uppercase tracking-[0.2em]">
+                                    Supports iOS Safari & Chrome Android
+                                </p>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            <ScannerModal isOpen={scannerModalOpen} onClose={() => setScannerModalOpen(false)} />
         </div>
     );
 };

@@ -30,11 +30,12 @@ const AdminLogin = () => {
         setError('');
 
         try {
+            const trimmedEmail = email.trim();
             const formData = new URLSearchParams();
-            formData.append('email', email);
+            formData.append('email', trimmedEmail);
             formData.append('password', password);
 
-            const response = await fetch('http://127.0.0.1:8000/login', {
+            const response = await fetch('/api/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: formData,
@@ -42,6 +43,7 @@ const AdminLogin = () => {
 
             if (!response.ok) {
                 const data = await response.json();
+                console.error("Login failed:", data.detail);
                 throw new Error(data.detail || 'Access Denied');
             }
 
@@ -113,8 +115,9 @@ const AdminLogin = () => {
                                         type="email"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="admin@system.internal"
+                                        placeholder="admin@dreamhome.com"
                                         className="w-full px-6 py-4 bg-[#f5f5f4] border border-transparent focus:bg-white focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-sm font-medium shadow-inner placeholder:text-stone-300 text-[#1c1917]"
+                                        autoComplete="off"
                                         required
                                     />
                                 </div>
@@ -126,6 +129,7 @@ const AdminLogin = () => {
                                         onChange={(e) => setPassword(e.target.value)}
                                         placeholder="••••••••••••"
                                         className="w-full px-6 py-4 bg-[#f5f5f4] border border-transparent focus:bg-white focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-sm font-medium shadow-inner placeholder:text-stone-300 text-[#1c1917]"
+                                        autoComplete="new-password"
                                         required
                                     />
                                 </div>

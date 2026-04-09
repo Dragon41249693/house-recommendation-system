@@ -1,9 +1,5 @@
-import sys
-import os
-sys.path.append(os.path.join(os.getcwd(), 'backend'))
-
-from app.database import SessionLocal
-from app import models
+from backend.app.database import SessionLocal
+from backend.app import models
 
 db = SessionLocal()
 try:

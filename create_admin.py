@@ -14,9 +14,13 @@ def create_admin():
     # Check if admin already exists
     existing_admin = db.query(models.User).filter(models.User.email == "admin@dreamhome.com").first()
     if existing_admin:
-        print("✅ Admin account already exists!")
-        print(f"   Email: admin@dreamhome.com")
-        print(f"   Name: {existing_admin.first_name} {existing_admin.last_name}")
+        print("🔄 Admin account exists, resetting password...")
+        existing_admin.hashed_password = auth.get_password_hash("admin123")
+        existing_admin.role = "admin"
+        existing_admin.is_active = True
+        existing_admin.verification_status = "verified"
+        db.commit()
+        print("✅ Admin password reset to: admin123")
         return
     
     # Create new admin

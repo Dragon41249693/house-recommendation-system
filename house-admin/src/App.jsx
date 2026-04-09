@@ -7,6 +7,10 @@ import UserManagement from './pages/UserManagement';
 import ReportCenter from './pages/ReportCenter';
 import Settings from './pages/Settings';
 import AdminLogin from './pages/AdminLogin';
+import AiDashboard from './pages/AiDashboard';
+import RoomVerification from './pages/RoomVerification';
+import ListingReport from './pages/ListingReport';
+import InteractionMonitoring from './pages/InteractionMonitoring';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -36,10 +40,14 @@ function App() {
       >
         <Route index element={<AdminDashboard />} />
         <Route path="listings" element={<ListingModeration />} />
+        <Route path="listings/:id/report" element={<ListingReport />} />
         <Route path="landlords" element={<LandlordVerification />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="reports" element={<ReportCenter />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="ai-metrics" element={<AiDashboard />} />
+        <Route path="room-verification" element={<RoomVerification />} />
+        <Route path="interactions" element={<InteractionMonitoring />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

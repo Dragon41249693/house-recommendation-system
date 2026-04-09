@@ -1,28 +1,38 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Flag, XCircle, CheckCircle, Search, Link } from 'lucide-react';
 
 const ReportCenter = () => {
+    const navigate = useNavigate();
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchReports = async () => {
+            const token = localStorage.getItem('admin_token');
+            if (!token) return navigate('/login');
+
             try {
-                const token = localStorage.getItem('admin_token');
-                const response = await axios.get('http://127.0.0.1:8000/admin/reports', {
+                const response = await axios.get('/api/admin/reports', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 setReports(response.data);
                 setLoading(false);
             } catch (error) {
                 console.error("Fetch reports error", error);
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_role');
+                    localStorage.removeItem('admin_name');
+                    navigate('/login');
+                }
                 setLoading(false);
             }
         };
 
         fetchReports();
-    }, []);
+    }, [navigate]);
 
     const handleAction = async (id, action) => {
         // Mock action - in real app, update status

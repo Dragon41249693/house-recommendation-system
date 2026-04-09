@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { CheckCircle, ArrowRight, ShieldCheck, Phone, FileCheck, Search, Menu, X, Globe, ChevronDown, Eye, LogIn, Users, Home, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { QRCodeSVG } from 'qrcode.react';
 
 const XIcon = () => (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="w-5 h-5 fill-current">
@@ -83,14 +84,17 @@ const Landing = () => {
             let headers = {};
 
             if (isLogin) {
+                const trimmedEmail = email.trim();
+                const trimmedPassword = password.trim();
                 const params = new URLSearchParams();
-                params.append('email', email);
-                params.append('password', password);
+                params.append('email', trimmedEmail);
+                params.append('password', trimmedPassword);
                 body = params;
+                headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
             } else {
                 body = JSON.stringify({
-                    email,
-                    password,
+                    email: email.trim(),
+                    password: password.trim(),
                     role,
                     first_name: firstName,
                     last_name: lastName,
@@ -99,7 +103,7 @@ const Landing = () => {
                 headers = { 'Content-Type': 'application/json' };
             }
 
-            console.log(`Sending request to ${endpoint}`);
+            console.log(`Sending request to ${endpoint}`, { headers: headers });
 
             const response = await fetch(endpoint, {
                 method: 'POST',
@@ -161,7 +165,7 @@ const Landing = () => {
     };
 
     return (
-        <div className="min-h-screen relative">
+        <div className="min-h-screen relative bg-[#F5F1E8]">
             {/* Fixed Full Page Background Carousel */}
             <div className="fixed inset-0 z-0">
                 <AnimatePresence mode="wait">
@@ -175,47 +179,47 @@ const Landing = () => {
                         style={{ backgroundImage: `url("${bgImages[bgIndex]}")` }}
                     />
                 </AnimatePresence>
-                {/* Dark overlay for text readability */}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/65 to-black/75"></div>
+                {/* Subtle light overlay for character */}
+                <div className="absolute inset-0 bg-[#F5F1E8]/70 backdrop-blur-[2px]"></div>
             </div>
 
             {/* Content wrapper with relative positioning */}
-            <div className="relative z-10 text-white selection:bg-[#8B5FBF] selection:text-white">
+            <div className="relative z-10 text-[#1c1917] selection:bg-[#C8B6D6] selection:text-white">
                 {/* Navbar */}
-                <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${scrolled ? 'bg-black/90 backdrop-blur-xl py-3 shadow-2xl border-b border-white/10' : 'bg-black/40 backdrop-blur-md py-5 border-b border-white/5'}`}>
+                <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${scrolled ? 'bg-white/95 backdrop-blur-xl py-4 shadow-sm border-b border-stone-100' : 'bg-transparent py-6'}`}>
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex items-center justify-between">
-                            <Link to="/" className="flex items-center gap-2 group">
+                            <Link to="/" className="flex items-center gap-3 group">
                                 <motion.div
                                     initial={{ rotate: 0 }}
                                     whileHover={{ rotate: 12 }}
-                                    className="w-12 h-12 flex items-center justify-center transition-all"
+                                    className="w-12 h-12 flex items-center justify-center transition-all bg-[#C8B6D6] overflow-hidden rounded-2xl shadow-lg border-2 border-white"
                                 >
-                                    <img src="/logo.svg" alt="DreamHome" className="w-full h-full drop-shadow-lg" />
+                                    <img src="/logo-neon.png" alt="DreamHome" className="w-full h-full object-cover" />
                                 </motion.div>
-                                <span className="text-2xl font-bold tracking-tight text-white group-hover:text-[#C8B6D6] transition-colors drop-shadow-lg">DreamHome</span>
+                                <span className="text-3xl font-black tracking-tighter text-[#1c1917] font-serif italic group-hover:text-[#8B5FBF] transition-colors">DreamHome</span>
                             </Link>
 
                             {/* Desktop Menu */}
-                            <div className="hidden lg:flex items-center gap-10">
-                                <button onClick={() => navigate('/search')} className="text-base font-bold text-white/90 hover:text-white transition-colors drop-shadow-md">Listings</button>
-                                <button onClick={scrollToAbout} className="text-base font-bold text-white/90 hover:text-white transition-colors drop-shadow-md">About</button>
-                                <button onClick={scrollToContact} className="text-base font-bold text-white/90 hover:text-white transition-colors drop-shadow-md">Contact</button>
-                                <button onClick={() => { setRole('landlord'); scrollToAuth(); }} className="text-base font-bold text-white/90 hover:text-white transition-colors drop-shadow-md">Landlords</button>
+                            <div className="hidden lg:flex items-center gap-12">
+                                <button onClick={() => navigate('/search')} className="text-sm font-black uppercase tracking-widest text-stone-500 hover:text-[#1c1917] transition-colors">Listings</button>
+                                <button onClick={scrollToAbout} className="text-sm font-black uppercase tracking-widest text-stone-500 hover:text-[#1c1917] transition-colors">Curated Narrative</button>
+                                <button onClick={scrollToContact} className="text-sm font-black uppercase tracking-widest text-stone-500 hover:text-[#1c1917] transition-colors">Reach Out</button>
+                                <button onClick={() => { setRole('landlord'); scrollToAuth(); }} className="text-sm font-black uppercase tracking-widest text-stone-500 hover:text-[#1c1917] transition-colors">Landlord Hub</button>
                             </div>
 
                             {/* CTA Buttons */}
                             <div className="hidden lg:flex items-center gap-4">
-                                <button onClick={() => { setIsLogin(true); scrollToAuth(); }} className="bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 px-6 py-2.5 rounded-xl font-bold transition-all shadow-lg">
-                                    Log In
+                                <button onClick={() => { setIsLogin(true); scrollToAuth(); }} className="px-8 py-3.5 text-sm font-black uppercase tracking-widest text-[#1c1917] hover:bg-stone-100 rounded-2xl transition-all">
+                                    Log In 
                                 </button>
                                 <motion.button
-                                    whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(200,182,214,0.6)" }}
+                                    whileHover={{ scale: 1.05, boxShadow: "0 20px 40px rgba(200,182,214,0.4)" }}
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => { setIsLogin(false); scrollToAuth(); }}
-                                    className="bg-gradient-to-r from-[#8B5FBF] to-[#6FA86B] text-white px-8 py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all shadow-[0_10px_30px_rgba(139,95,191,0.5)] border-2 border-white/20"
+                                    className="bg-gradient-to-r from-[#C8B6D6] to-[#A8C5A4] text-white px-10 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all shadow-xl"
                                 >
-                                    Start Searching
+                                    Initiate Journey
                                 </motion.button>
                             </div>
 
@@ -248,13 +252,7 @@ const Landing = () => {
                 </nav>
 
                 {/* Hero Section */}
-                <div className="relative pt-32 pb-20 lg:pt-56 lg:pb-32 min-h-screen flex items-center overflow-hidden">
-                    {/* No background here - using fixed background */}
-
-                    {/* Floating Elements */}
-                    <div className="absolute top-[20%] left-[10%] w-[500px] h-[500px] bg-[#8B5FBF]/20 rounded-full blur-[120px] pointer-events-none"></div>
-                    <div className="absolute bottom-[20%] right-[10%] w-[400px] h-[400px] bg-[#6FA86B]/20 rounded-full blur-[120px] pointer-events-none"></div>
-
+                <div className="relative pt-32 pb-20 lg:pt-56 lg:pb-32 min-h-[90vh] flex items-center overflow-hidden">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-2 gap-20 items-center">
                         {/* Left Column */}
                         <div className="text-center lg:text-left">
@@ -262,71 +260,47 @@ const Landing = () => {
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 transition={{ duration: 0.5 }}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#C8B6D6]/30 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-8 text-[#C8B6D6] shadow-md"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-stone-100 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-8 text-[#8B5FBF] shadow-sm"
                             >
-                                <span className="relative flex h-2.5 w-2.5">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C8B6D6] opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#C8B6D6]"></span>
+                                <span className="relative flex h-2 w-2">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B5FBF] opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8B5FBF]"></span>
                                 </span>
-                                142 New Homes found Today
+                                142 New Sanctuaries found Today
                             </motion.div>
 
                             <motion.h1
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.2, duration: 0.8 }}
-                                className="text-6xl lg:text-[5.5rem] font-black tracking-tight mb-8 leading-[1.02] font-serif text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
+                                className="text-6xl lg:text-[6rem] font-black text-[#1c1917] tracking-tight mb-8 leading-[0.95] font-serif italic"
                             >
                                 Find Your <br />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C8B6D6] to-[#A8C5A4] drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">Dream House</span>
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C8B6D6] to-[#A8C5A4]">Dream House</span>
                             </motion.h1>
 
                             <motion.p
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.4, duration: 0.8 }}
-                                className="text-xl lg:text-2xl text-white/95 mb-12 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
+                                className="text-xl lg:text-2xl text-stone-500 mb-12 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium"
                             >
-                                Join a community built on transparency and direct connection. Discover verified homes that fit your life perfectly.
+                                Discover verified homes with direct landlord connections. Your journey to a perfect living space starts with absolute transparency.
                             </motion.p>
-
-                            {/* Interactive Stats Widget */}
-                            <div className="grid grid-cols-3 gap-8 mb-12">
-                                {[
-                                    { label: 'Neighbors Joined', val: '12k+', icon: <Users className="w-5 h-5" /> },
-                                    { label: 'Verified Places', val: '4.5k', icon: <Home className="w-5 h-5" /> },
-                                    { label: 'Matches Found', val: '98%', icon: <MapPin className="w-5 h-5" /> }
-                                ].map((stat, i) => (
-                                    <motion.div
-                                        key={i}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: 0.6 + i * 0.1 }}
-                                        className="flex flex-col items-center lg:items-start"
-                                    >
-                                        <div className="text-[#C8B6D6] mb-1.5">{stat.icon}</div>
-                                        <div className="text-2xl font-bold text-white mb-0.5 drop-shadow-lg">{stat.val}</div>
-                                        <div className="text-[9px] text-white/80 uppercase tracking-widest font-black drop-shadow-md">{stat.label}</div>
-                                    </motion.div>
-                                ))}
-                            </div>
 
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 1, duration: 0.8 }}
+                                transition={{ delay: 0.6, duration: 0.8 }}
                                 className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start"
                             >
                                 <motion.button
-                                    whileHover={{ scale: 1.08, boxShadow: "0 25px 70px rgba(139,95,191,0.5)" }}
+                                    whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
                                     onClick={scrollToAuth}
-                                    className="px-12 py-6 bg-gradient-to-r from-[#8B5FBF] to-[#6FA86B] text-white font-black rounded-[2rem] transition-all flex items-center justify-center gap-4 text-xl shadow-[0_20px_50px_rgba(139,95,191,0.4)] relative group overflow-hidden border-2 border-white/20"
+                                    className="px-12 py-6 bg-[#1c1917] text-white font-black rounded-3xl transition-all shadow-2xl hover:shadow-[#1c1917]/20 uppercase tracking-widest text-[11px]"
                                 >
-                                    <span className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-                                    <span className="relative z-10 flex items-center gap-3">
-                                        Start Searching <ArrowRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
-                                    </span>
+                                    Start Exploring
                                 </motion.button>
                             </motion.div>
                         </div>
@@ -337,28 +311,27 @@ const Landing = () => {
                             initial={{ opacity: 0, scale: 0.9, y: 30 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             transition={{ delay: 0.3, duration: 0.8 }}
-                            className="w-full max-w-[480px] mx-auto lg:ml-auto p-[1px] bg-gradient-to-b from-white/20 to-transparent rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]"
+                            className="w-full max-w-[480px] mx-auto lg:ml-auto"
                         >
-                            <div className="bg-[#fafaf9]/95 backdrop-blur-xl rounded-[2.95rem] overflow-hidden text-[#1c1917]">
-                                <div className="p-10 lg:p-14">
-                                    <h2 className="text-4xl font-black text-center mb-10 tracking-tighter text-[#1c1917] font-serif italic">
-                                        {isLogin ? 'Welcome back' : 'Join our group'}
-                                    </h2>
+                            <div className="bg-white rounded-[3rem] p-10 lg:p-14 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.1)] border border-stone-50">
+                                <h2 className="text-4xl font-black text-[#1c1917] text-center mb-10 tracking-tighter font-serif italic">
+                                    {isLogin ? 'Welcome Back' : 'Join DreamHome'}
+                                </h2>
 
-                                    <div className="flex gap-2 mb-10 bg-[#f5f5f4] p-2 rounded-[1.5rem] border border-[#e7e5e4]">
-                                        <button
-                                            onClick={() => setRole('user')}
-                                            className={`flex-1 py-3.5 text-[11px] font-black uppercase tracking-widest rounded-2xl transition-all ${role === 'user' ? 'bg-white shadow-xl text-[#1c1917] border border-[#e7e5e4]' : 'text-gray-400 hover:text-gray-600'}`}
-                                        >
-                                            Home Seeker
-                                        </button>
-                                        <button
-                                            onClick={() => setRole('landlord')}
-                                            className={`flex-1 py-3.5 text-[11px] font-black uppercase tracking-widest rounded-2xl transition-all ${role === 'landlord' ? 'bg-white shadow-xl text-[#1c1917] border border-[#e7e5e4]' : 'text-gray-400 hover:text-gray-600'}`}
-                                        >
-                                            Landlord
-                                        </button>
-                                    </div>
+                                <div className="flex gap-2 mb-10 bg-stone-50 p-2 rounded-2xl">
+                                    <button
+                                        onClick={() => setRole('user')}
+                                        className={`flex-1 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${role === 'user' ? 'bg-white shadow-md text-[#1c1917]' : 'text-stone-400 hover:text-stone-600'}`}
+                                    >
+                                        Seeker
+                                    </button>
+                                    <button
+                                        onClick={() => setRole('landlord')}
+                                        className={`flex-1 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${role === 'landlord' ? 'bg-white shadow-md text-[#1c1917]' : 'text-stone-400 hover:text-stone-600'}`}
+                                    >
+                                        Landlord
+                                    </button>
+                                </div>
 
                                     <div className="grid grid-cols-3 gap-4 mb-10">
                                         {[
@@ -368,8 +341,9 @@ const Landing = () => {
                                         ].map((social, idx) => (
                                             <motion.button
                                                 key={idx}
-                                                whileHover={{ y: -2, backgroundColor: "#f5f5f4" }}
-                                                className="flex items-center justify-center py-4 border border-[#e7e5e4] rounded-2xl transition-all text-[#1c1917]"
+                                                whileHover={{ y: -2, scale: 1.05 }}
+                                                className="flex items-center justify-center py-4 border border-stone-100 rounded-2xl transition-all text-[#1c1917] bg-stone-50 hover:bg-stone-100"
+                                                onClick={(e) => e.preventDefault()}
                                             >
                                                 {social.icon ? <img src={social.icon} className="w-6 h-6" alt={social.name} /> : social.component}
                                             </motion.button>
@@ -377,8 +351,8 @@ const Landing = () => {
                                     </div>
 
                                     <div className="relative mb-10 text-center">
-                                        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-[#e7e5e4]"></div></div>
-                                        <span className="relative px-6 bg-[#fafaf9] text-gray-400 text-sm font-bold uppercase tracking-widest">or</span>
+                                        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-stone-100"></div></div>
+                                        <span className="relative px-6 bg-white text-stone-400 text-sm font-bold uppercase tracking-widest">or</span>
                                     </div>
 
                                     <form className="space-y-6" onSubmit={handleAuth}>
@@ -393,7 +367,7 @@ const Landing = () => {
                                                         value={firstName}
                                                         onChange={(e) => setFirstName(e.target.value)}
                                                         placeholder="First Name"
-                                                        className="w-full px-8 py-5 bg-white border border-[#e7e5e4] focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-lg shadow-sm font-medium"
+                                                        className="w-full px-8 py-5 bg-stone-50 border border-stone-100 focus:border-[#C8B6D6] rounded-2xl outline-none transition-all text-lg font-medium text-[#1c1917] placeholder-stone-300"
                                                         required
                                                     />
                                                     <input
@@ -401,7 +375,7 @@ const Landing = () => {
                                                         value={lastName}
                                                         onChange={(e) => setLastName(e.target.value)}
                                                         placeholder="Last Name"
-                                                        className="w-full px-8 py-5 bg-white border border-[#e7e5e4] focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-lg shadow-sm font-medium"
+                                                        className="w-full px-8 py-5 bg-stone-50 border border-stone-100 focus:border-[#C8B6D6] rounded-2xl outline-none transition-all text-lg font-medium text-[#1c1917] placeholder-stone-300"
                                                         required
                                                     />
                                                 </div>
@@ -411,25 +385,21 @@ const Landing = () => {
                                                 value={email}
                                                 onChange={(e) => setEmail(e.target.value)}
                                                 placeholder="Email Address"
-                                                className="w-full px-8 py-5 bg-white border border-[#e7e5e4] focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-lg shadow-sm font-medium"
+                                                className="w-full px-8 py-5 bg-stone-50 border border-stone-100 focus:border-[#C8B6D6] rounded-2xl outline-none transition-all text-lg font-medium text-[#1c1917] placeholder-stone-300"
                                                 required
                                             />
 
                                             {!isLogin && role === 'landlord' && (
-                                                <motion.div
-                                                    initial={{ opacity: 0, height: 0 }}
-                                                    animate={{ opacity: 1, height: 'auto' }}
-                                                    className="space-y-2"
-                                                >
+                                                <div className="space-y-2">
                                                     <input
                                                         type="tel"
                                                         value={phone}
                                                         onChange={(e) => setPhone(e.target.value)}
-                                                        placeholder="Phone Number (for contact)"
-                                                        className="w-full px-8 py-5 bg-white border border-[#e7e5e4] focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-lg shadow-sm font-bold"
+                                                        placeholder="Phone Number"
+                                                        className="w-full px-8 py-5 bg-stone-50 border border-stone-100 focus:border-[#C8B6D6] rounded-2xl outline-none transition-all text-lg font-bold text-[#1c1917] placeholder-stone-300"
                                                         required
                                                     />
-                                                </motion.div>
+                                                </div>
                                             )}
 
                                             <input
@@ -437,45 +407,17 @@ const Landing = () => {
                                                 value={password}
                                                 onChange={(e) => setPassword(e.target.value)}
                                                 placeholder="Password"
-                                                className="w-full px-8 py-5 bg-white border border-[#e7e5e4] focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-lg shadow-sm font-medium"
+                                                className="w-full px-8 py-5 bg-stone-50 border border-stone-100 focus:border-[#C8B6D6] rounded-2xl outline-none transition-all text-lg font-medium text-[#1c1917] placeholder-stone-300"
                                                 required
                                             />
-
-                                            {!isLogin && (
-                                                <input
-                                                    type="password"
-                                                    value={confirmPassword}
-                                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                                    placeholder="Confirm Password"
-                                                    className="w-full px-8 py-5 bg-white border border-[#e7e5e4] focus:border-[#a88a6d] focus:ring-4 focus:ring-[#a88a6d]/10 rounded-2xl outline-none transition-all text-lg shadow-sm font-medium"
-                                                    required
-                                                />
-                                            )}
                                         </div>
 
-                                        <AnimatePresence mode="wait">
-                                            {!isLogin && role === 'landlord' && (
-                                                <motion.div
-                                                    initial={{ opacity: 0, height: 0 }}
-                                                    animate={{ opacity: 1, height: 'auto' }}
-                                                    exit={{ opacity: 0, height: 0 }}
-                                                    className="p-6 bg-gradient-to-br from-stone-50 to-white rounded-3xl border border-stone-200 text-stone-800 text-xs flex gap-4 overflow-hidden shadow-sm"
-                                                >
-                                                    <ShieldCheck className="w-8 h-8 flex-shrink-0 text-[#a88a6d]" />
-                                                    <div>
-                                                        <p className="font-black mb-1 uppercase tracking-widest text-[#1c1917]">Security Check</p>
-                                                        <p className="text-gray-500 leading-relaxed font-medium">Trusted by the group. We verify ownership and safety of every list.</p>
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-
                                         <motion.button
-                                            whileHover={{ y: -4, scale: 1.02, boxShadow: "0 20px 40px rgba(168,138,109,0.3)" }}
+                                            whileHover={{ y: -4, scale: 1.02 }}
                                             whileTap={{ scale: 0.98 }}
                                             type="submit"
                                             disabled={status.loading}
-                                            className="w-full py-6 bg-gradient-to-r from-[#1c1917] to-gray-800 text-white font-black rounded-3xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.3)] transition-all text-xl mt-6 disabled:opacity-50 uppercase tracking-[0.1em]"
+                                            className="w-full py-6 bg-[#1c1917] text-white font-black rounded-3xl shadow-xl transition-all text-lg mt-6 uppercase tracking-widest"
                                         >
                                             {status.loading ? 'Processing...' : (isLogin ? 'Enter DreamHome' : 'Join our Group')}
                                         </motion.button>
@@ -483,18 +425,90 @@ const Landing = () => {
 
                                     <div className="mt-10 text-center">
                                         <button
-                                            onClick={() => setIsLogin(!isLogin)}
-                                            className="text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-[#a88a6d] transition-colors flex items-center justify-center gap-2 mx-auto"
+                                            onClick={(e) => { e.preventDefault(); setIsLogin(!isLogin); }}
+                                            className="text-[11px] font-black uppercase tracking-widest text-stone-400 hover:text-[#1c1917] transition-colors flex items-center justify-center gap-2 mx-auto"
                                         >
                                             {isLogin ? "New here? Join the community" : "Already a member? Sign in"}
                                             <ArrowRight className="w-3 h-3" />
                                         </button>
                                     </div>
                                 </div>
-                            </div>
                         </motion.div>
                     </div>
                 </div>
+
+                {/* Featured Houses Advertisement Section */}
+                <section id="featured-section" className="relative py-32 overflow-hidden bg-[#1c1917]/30 backdrop-blur-md">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
+                            <div>
+                                <span className="text-[#C8B6D6] text-[10px] font-black uppercase tracking-[0.4em] mb-4 block">Avant-Garde Selection</span>
+                                <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter italic font-serif leading-none">
+                                    Featured <span className="text-[#C8B6D6]">Sanctuaries</span>
+                                </h2>
+                            </div>
+                            <p className="text-gray-400 max-w-md font-medium italic text-lg leading-relaxed">
+                                A curated glimpse into the architectural masterpieces currently available on our platform. Join us to explore the full collection.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                            {[
+                                {
+                                    id: 1,
+                                    title: "The Onyx Villa",
+                                    price: "KSh 250,000",
+                                    location: "Karen, Nairobi",
+                                    image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80&w=800"
+                                },
+                                {
+                                    id: 2,
+                                    title: "Azure Heights",
+                                    price: "KSh 180,000",
+                                    location: "Nyali, Mombasa",
+                                    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800"
+                                },
+                                {
+                                    id: 3,
+                                    title: "Crestwood Estate",
+                                    price: "KSh 320,000",
+                                    location: "Runda, Nairobi",
+                                    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800"
+                                }
+                            ].map((house) => (
+                                <motion.div
+                                    key={house.id}
+                                    whileHover={{ y: -20 }}
+                                    className="group cursor-pointer"
+                                    onClick={scrollToAuth}
+                                >
+                                    <div className="relative aspect-[4/5] rounded-[3rem] overflow-hidden mb-8 shadow-2xl border border-white/10 group-hover:border-[#C8B6D6]/30 transition-colors">
+                                        <img src={house.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt={house.title} />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[#1c1917]/90 via-transparent to-transparent opacity-80" />
+                                        <div className="absolute bottom-10 left-10">
+                                            <p className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-2 flex items-center gap-2">
+                                                <MapPin size={10} className="text-[#C8B6D6]" /> {house.location}
+                                            </p>
+                                            <h3 className="text-white text-3xl font-black italic font-serif tracking-tighter">{house.title}</h3>
+                                        </div>
+                                        <div className="absolute top-8 right-8 bg-black/40 backdrop-blur-md px-6 py-3 rounded-full border border-white/20">
+                                            <span className="text-white text-xs font-black uppercase tracking-widest">{house.price}</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center justify-between px-4">
+                                        <span className="text-gray-500 text-[10px] font-black uppercase tracking-widest">Premium Listing</span>
+                                        <motion.span
+                                            whileHover={{ scale: 1.2 }}
+                                            className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-[#C8B6D6] border border-white/10 group-hover:bg-[#8B5FBF] group-hover:text-white transition-all shadow-xl"
+                                        >
+                                            <ArrowRight size={20} />
+                                        </motion.span>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
 
                 {/* About Narrative Section */}
                 <div id="about-section" className="relative py-32 overflow-hidden">
@@ -509,12 +523,12 @@ const Landing = () => {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.8 }}
                             >
-                                <h2 className="text-sm font-black uppercase tracking-[0.5em] text-[#a88a6d] mb-6">Our Mission</h2>
-                                <h3 className="text-5xl lg:text-7xl font-black text-white mb-10 leading-[1.1] font-serif italic tracking-tighter">
+                                <h2 className="text-sm font-black uppercase tracking-[0.5em] text-[#8B5FBF] mb-6">Our Mission</h2>
+                                <h3 className="text-5xl lg:text-7xl font-black text-[#1c1917] mb-10 leading-[1.1] font-serif italic tracking-tighter">
                                     Redefining the <br />
-                                    <span className="text-[#a88a6d]">Art of Living</span>
+                                    <span className="text-[#C8B6D6]">Art of Living</span>
                                 </h3>
-                                <p className="text-xl text-gray-400 leading-relaxed mb-8 font-light italic">
+                                <p className="text-xl text-stone-500 leading-relaxed mb-8 font-light italic">
                                     DreamHome was born out of a simple realization: finding a home should be as beautiful as living in one. We've built a platform where AI meets humanity, ensuring every recommendation isn't just a house, but a potential legacy.
                                 </p>
                                 <div className="space-y-6 mb-12">
@@ -525,10 +539,10 @@ const Landing = () => {
                                         "Security and Trust by Design"
                                     ].map((step, idx) => (
                                         <div key={idx} className="flex items-center gap-4 group">
-                                            <div className="w-6 h-6 rounded-full border border-[#a88a6d] flex items-center justify-center group-hover:bg-[#a88a6d] transition-all">
-                                                <CheckCircle className="w-4 h-4 text-[#a88a6d] group-hover:text-white" />
+                                            <div className="w-6 h-6 rounded-full border border-[#C8B6D6] flex items-center justify-center group-hover:bg-[#C8B6D6] transition-all">
+                                                <CheckCircle className="w-4 h-4 text-[#C8B6D6] group-hover:text-white" />
                                             </div>
-                                            <span className="text-lg font-medium text-white/80 group-hover:text-white transition-colors uppercase tracking-widest text-[11px] font-black">{step}</span>
+                                            <span className="text-lg font-medium text-stone-600 group-hover:text-[#1c1917] transition-colors uppercase tracking-widest text-[11px] font-black">{step}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -551,7 +565,7 @@ const Landing = () => {
                                     <div className="absolute bottom-12 left-12 right-12">
                                         <div className="bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/20">
                                             <p className="text-3xl font-serif italic text-white mb-2">"Found my ground in 3 picks."</p>
-                                            <p className="text-sm font-black uppercase tracking-widest text-[#a88a6d]">— Sarah J., Member since 2026</p>
+                                            <p className="text-sm font-black uppercase tracking-widest text-[#C8B6D6]">— Sarah J., Member since 2026</p>
                                         </div>
                                     </div>
                                 </div>
@@ -582,7 +596,7 @@ const Landing = () => {
                                 <div className="absolute top-0 right-0 p-6 opacity-30 group-hover:scale-110 transition-transform duration-500">
                                     <feature.icon.type className="w-24 h-24 text-white/10" />
                                 </div>
-                                <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mb-8 text-[#a88a6d] border border-white/10 group-hover:bg-[#a88a6d] group-hover:text-white group-hover:scale-110 transition-all duration-500 shadow-xl">
+                                <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mb-8 text-[#C8B6D6] border border-white/10 group-hover:bg-[#8B5FBF] group-hover:text-white group-hover:scale-110 transition-all duration-500 shadow-xl">
                                     {feature.icon}
                                 </div>
                                 <h3 className="text-2xl font-black mb-4 text-white uppercase tracking-tighter">{feature.title}</h3>
@@ -635,7 +649,7 @@ const Landing = () => {
                                 {[
                                     { icon: <MapPin />, label: "Location", val: "Nairobi, Kenya" },
                                     { icon: <Phone />, label: "Direct Support", val: "+254 700 000 000" },
-                                    { icon: <Globe />, label: "Office Admin", val: "admin@dreamhome.community" }
+                                    { icon: <Globe />, label: "Office Admin", val: "njeriruthn18@gmail.com" }
                                 ].map((info, idx) => (
                                     <div key={idx} className="flex items-center gap-6 group cursor-pointer">
                                         <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-[#a88a6d]/20 transition-all border border-white/10 group-hover:border-[#a88a6d]/30">
@@ -652,11 +666,37 @@ const Landing = () => {
 
                         <div className="lg:col-span-2">
                             <div className="bg-white/5 backdrop-blur-xl p-12 lg:p-16 rounded-[3rem] border border-white/10 shadow-3xl">
-                                <form className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <form className="grid grid-cols-1 md:grid-cols-2 gap-8" onSubmit={async (e) => {
+                                    e.preventDefault();
+                                    const formData = new FormData(e.target);
+                                    const messageData = {
+                                        name: formData.get('name'),
+                                        email: formData.get('email'),
+                                        message: formData.get('message')
+                                    };
+                                    try {
+                                        const res = await fetch('/api/contact', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify(messageData)
+                                        });
+                                        if (res.ok) {
+                                            alert("Message sent successfully!");
+                                            e.target.reset();
+                                        } else {
+                                            alert("Failed to send message.");
+                                        }
+                                    } catch (err) {
+                                        console.error(err);
+                                        alert("Network error. Could not send.");
+                                    }
+                                }}>
                                     <div className="space-y-4">
                                         <label className="text-[10px] font-black uppercase tracking-widest text-gray-500">Full Name</label>
                                         <input
                                             type="text"
+                                            name="name"
+                                            required
                                             placeholder="Name"
                                             className="w-full bg-[#1c1917]/50 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-[#a88a6d] transition-all font-medium"
                                         />
@@ -665,6 +705,8 @@ const Landing = () => {
                                         <label className="text-[10px] font-black uppercase tracking-widest text-gray-500">Email Address</label>
                                         <input
                                             type="email"
+                                            name="email"
+                                            required
                                             placeholder="email@example.com"
                                             className="w-full bg-[#1c1917]/50 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-[#a88a6d] transition-all font-medium"
                                         />
@@ -673,11 +715,14 @@ const Landing = () => {
                                         <label className="text-[10px] font-black uppercase tracking-widest text-gray-500">Message</label>
                                         <textarea
                                             placeholder="Tell us about your dream home..."
+                                            name="message"
+                                            required
                                             rows="4"
                                             className="w-full bg-[#1c1917]/50 border border-white/10 rounded-2xl py-6 px-8 text-white focus:outline-none focus:border-[#a88a6d] transition-all font-medium resize-none shadow-inner"
                                         ></textarea>
                                     </div>
                                     <motion.button
+                                        type="submit"
                                         whileHover={{ scale: 1.02 }}
                                         whileTap={{ scale: 0.98 }}
                                         className="md:col-span-2 py-5 bg-[#a88a6d] text-[#1c1917] font-black rounded-2xl text-lg uppercase tracking-widest shadow-xl hover:shadow-[#a88a6d]/20 transition-all font-bold"
@@ -686,6 +731,64 @@ const Landing = () => {
                                     </motion.button>
                                 </form>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Mobile App QR Section */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 border-t border-white/5">
+                    <div className="grid lg:grid-cols-2 gap-20 items-center">
+                        <div className="text-center lg:text-left">
+                            <h2 className="text-sm font-black uppercase tracking-[0.5em] text-[#C8B6D6] mb-6">Elite Experience</h2>
+                            <h3 className="text-5xl lg:text-[5.5rem] font-black text-white mb-10 leading-[1.1] font-serif italic tracking-tighter">
+                                Go Mobile with the <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C8B6D6] to-[#A8C5A4]">DreamHome App</span>
+                            </h3>
+                            <p className="text-xl text-gray-400 leading-relaxed mb-12 font-medium italic">
+                                Scan the code to access your personalized house recommender anywhere. Get real-time alerts, direct landlord chat, and elite map navigation in the palm of your hand.
+                            </p>
+                            <div className="flex flex-wrap justify-center lg:justify-start gap-12">
+                                <div className="flex flex-col items-center gap-4">
+                                    <div className="bg-white p-6 rounded-[3rem] shadow-[0_25px_60px_-15px_rgba(200,182,214,0.4)] border-4 border-white group hover:border-[#C8B6D6] transition-all duration-500 hover:scale-105">
+                                        <QRCodeSVG value={window.location.origin} size={180} />
+                                    </div>
+                                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#C8B6D6] bg-[#C8B6D6]/10 px-4 py-2 rounded-full">Scan to Open App</span>
+                                </div>
+                                <div className="space-y-6 max-w-sm pt-4">
+                                    {[
+                                        "Seamless Map Discovery",
+                                        "Instant Push Notifications",
+                                        "Direct Verified Contacts",
+                                        "Saved Elites Access"
+                                    ].map((feat, idx) => (
+                                        <div key={idx} className="flex items-center gap-4 group hover:translate-x-3 transition-transform">
+                                            <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#8B5FBF] to-[#6FA86B]"></div>
+                                            <span className="text-[11px] font-black text-white/70 uppercase tracking-[0.2em] group-hover:text-white transition-colors">{feat}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="relative flex justify-center lg:justify-end">
+                            <motion.div
+                                initial={{ y: 50, opacity: 0 }}
+                                whileInView={{ y: 0, opacity: 1 }}
+                                className="relative w-[340px] h-[680px] bg-[#1c1917] rounded-[4rem] border-[12px] border-[#312e2b] shadow-[0_60px_120px_-30px_rgba(0,0,0,1)] overflow-hidden"
+                            >
+                                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-7 bg-[#312e2b] rounded-b-3xl z-20"></div>
+                                <div className="absolute inset-0 z-10 p-2">
+                                    <div className="w-full h-full rounded-[3.2rem] bg-cover bg-center" style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800")' }}>
+                                        <div className="absolute inset-0 bg-black/50 backdrop-blur-[4px] flex flex-col items-center justify-center p-10">
+                                            <div className="text-center p-12 bg-black/80 backdrop-blur-2xl rounded-[3rem] border border-white/20 shadow-2xl">
+                                                <div className="w-20 h-20 bg-gradient-to-br from-[#8B5FBF] to-[#6FA86B] rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-inner">
+                                                    <Home className="w-10 h-10 text-white" />
+                                                </div>
+                                                <h4 className="text-2xl font-black mb-4 font-serif italic text-white leading-none">VVIP Search</h4>
+                                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-loose">Access the community <br /> from anywhere</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
                         </div>
                     </div>
                 </div>

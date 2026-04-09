@@ -52,3 +52,10 @@ house-frontend/node_modules/
 house-admin/node_modules/
 # Dataset/ is 2.2GB, leave ignored
 Dataset/
+
+backend/data/images/temp_val_*.jpg
+backend/data/images/unseen_*.jpeg
+tmp/
+backend/data/images/temp_val_*.jpeg
+train_files.txt
+db_dump.txt
