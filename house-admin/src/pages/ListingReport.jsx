@@ -157,6 +157,17 @@ const ImageCard = ({ img, index, onAdvise }) => {
 
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
+const getProxyUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('http://127.0.0.1:8000')) {
+        return url.replace('http://127.0.0.1:8000', '/api');
+    }
+    if (url.startsWith('/')) {
+        return `/api${url}`;
+    }
+    return url;
+};
+
 const ListingReport = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -216,6 +227,24 @@ const ListingReport = () => {
         }
     };
 
+    const handleDownloadPDF = async () => {
+        try {
+            const response = await axios.get(`/api/admin/listings/${id}/report/pdf`, {
+                headers: { Authorization: `Bearer ${token}` },
+                responseType: 'blob'
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `AI_Asset_Report_${id}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (err) {
+            alert('Failed to download PDF report');
+        }
+    };
+
     if (loading) return (
         <div className="flex items-center justify-center min-h-[70vh]">
             <div className="flex flex-col items-center gap-6">
@@ -267,6 +296,12 @@ const ListingReport = () => {
 
                 {/* Approval Actions */}
                 <div className="flex gap-3">
+                    <button
+                        onClick={handleDownloadPDF}
+                        className="px-5 py-3 bg-stone-900 shadow-xl shadow-stone-900/20 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-black transition-all flex items-center gap-2"
+                    >
+                        <FileText size={15} /> Download PDF Audit
+                    </button>
                     {report.status !== 'approved' && (
                         <button
                             onClick={() => handleStatus('approved')}
@@ -405,7 +440,7 @@ const ListingReport = () => {
                     {/* Legal Docs */}
                     {report.legal_docs && (
                         <a
-                            href={`/api${report.legal_docs}`}
+                            href={getProxyUrl(report.legal_docs)}
                             target="_blank"
                             rel="noreferrer"
                             className="flex items-center gap-4 bg-white rounded-3xl p-5 border border-stone-100 shadow-sm hover:shadow-md hover:border-[#a88a6d]/30 transition-all group"
@@ -423,7 +458,7 @@ const ListingReport = () => {
                     {/* Main showcase image */}
                     {report.image_url && (
                         <div className="rounded-3xl overflow-hidden border border-stone-100 aspect-video">
-                            <img src={report.image_url} className="w-full h-full object-cover" alt="Showcase" />
+                            <img src={getProxyUrl(report.image_url)} className="w-full h-full object-cover" alt="Showcase" />
                         </div>
                     )}
                 </div>

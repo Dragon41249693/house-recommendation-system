@@ -65,13 +65,13 @@ const LandlordSidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen }) => {
                                 setActiveTab(item.id);
                                 setIsOpen(false);
                             }}
-                            className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group ${activeTab === item.id
-                                ? 'bg-gradient-to-r from-[#8B5FBF] to-[#6FA86B] text-white shadow-xl shadow-[#8B5FBF]/20 translate-x-1'
-                                : 'text-white/60 hover:bg-white/5 hover:text-white'
-                                }`}
-                        >
-                            <item.icon size={22} strokeWidth={activeTab === item.id ? 2.5 : 2} />
-                            <span className="text-sm font-black uppercase tracking-wider">{item.label}</span>
+                             className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group ${activeTab === item.id
+                                 ? 'bg-gradient-to-r from-[#0d9488] to-[#2dd4bf] text-white shadow-xl shadow-[#0d9488]/20 translate-x-1'
+                                 : 'text-white/60 hover:bg-white/5 hover:text-white'
+                                 }`}
+                         >
+                             <item.icon size={22} strokeWidth={activeTab === item.id ? 3 : 2} />
+                             <span className="text-sm font-black uppercase tracking-wider">{item.label}</span>
                             {activeTab === item.id && (
                                 <motion.div
                                     layoutId="activeInd"

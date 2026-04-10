@@ -4,7 +4,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Home, Plus, TrendingUp, Clock, CheckCircle, XCircle,
-    Eye, Edit, Trash2, MapPin, DollarSign, Bed, Bath,
+    Eye, Edit, Trash2, MapPin, DollarSign, Bed, Bath, Download,
     ShieldCheck, AlertCircle, Bell, FileText, Upload as UploadIcon, Shield,
     ArrowRight, Sparkles, PieChart, Users, User, Star, MessageSquare,
     ChevronRight, Info, Search, Heart, Camera, Move, Phone, Layers, BarChart3,
@@ -623,7 +623,7 @@ const AddPropertyView = ({
                                                         <div className="flex items-center gap-6">
                                                             {result && (
                                                                 <div className="flex flex-col items-end">
-                                                                    <span className="text-[10px] font-black text-[#8B5FBF] leading-none uppercase tracking-widest mb-1">Confidence</span>
+                                                                    <span className="text-[10px] font-black text-stone-500 leading-none uppercase tracking-widest mb-1">Confidence</span>
                                                                     <span className="text-2xl font-black text-white italic tracking-tighter">{(result.confidence * 100).toFixed(0)}% Match</span>
                                                                 </div>
                                                             )}
@@ -781,29 +781,25 @@ const AddPropertyView = ({
     );
 };
 
-const DashboardView = ({ landlordStatus, firstName, stats, notifications, setActiveTab }) => (
+const DashboardView = ({ landlordStatus, firstName, stats, notifications, setActiveTab, isDownloading, handleDownloadReport }) => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-12">
-        {landlordStatus.verification_status === 'pending' && (
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-[2rem] p-8 flex items-center gap-6 shadow-2xl backdrop-blur-xl">
-                <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center text-white shrink-0">
-                    <Shield size={22} />
-                </div>
-                <div className="flex-1">
-                    <h4 className="text-xl font-black text-amber-500 tracking-tight">Verification in Progress</h4>
-                    <p className="text-stone-500 text-sm font-medium">Our curators are reviewing your documents. Listings will be visible once approved.</p>
-                </div>
-                <div className="px-5 py-2 bg-[#1c1917] rounded-full border border-amber-500/20 text-[10px] font-black uppercase text-amber-500 tracking-widest">Under Review</div>
-            </div>
-        )}
         <div className="flex justify-between items-center mb-12">
-            <div>                <h1 className="text-5xl font-black text-white tracking-tighter mb-2">
+            <div>
+                <h1 className="text-5xl font-black text-white tracking-tighter mb-2">
                     Welcome, <span className="text-[#0d9488]">{firstName}</span>
                 </h1>
-                <p className="text-stone-500 font-bold uppercase tracking-widest text-[11px]">Real-time portfolio performance</p>
-
+                <p className="text-stone-500 font-bold uppercase tracking-widest text-[11px]">System Status: Neural Core Optimized</p>
             </div>
 
             <div className="flex items-center gap-6">
+                <button 
+                    onClick={handleDownloadReport}
+                    disabled={isDownloading}
+                    className="flex items-center gap-4 bg-[#0d9488] text-white px-8 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-[#0f766e] transition-all shadow-xl shadow-[#0d9488]/20 disabled:opacity-50"
+                >
+                    {isDownloading ? <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" /> : <Download size={16} />}
+                    Neural Audit Report
+                </button>
                 <div className="relative group">
                     <button className="w-12 h-12 bg-[#1c1917] rounded-2xl flex items-center justify-center text-stone-500 hover:text-white border border-white/5 shadow-xl transition-all relative">
                         <Bell size={20} />
@@ -833,6 +829,19 @@ const DashboardView = ({ landlordStatus, firstName, stats, notifications, setAct
                 </div>
             </div>
         </div>
+
+        {landlordStatus.verification_status === 'pending' && (
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-[2rem] p-8 flex items-center gap-6 shadow-2xl backdrop-blur-xl mb-12">
+                <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center text-white shrink-0">
+                    <Shield size={22} />
+                </div>
+                <div className="flex-1">
+                    <h4 className="text-xl font-black text-amber-500 tracking-tight">Verification in Progress</h4>
+                    <p className="text-stone-500 text-sm font-medium">Our curators are reviewing your documents. Listings will be visible once approved.</p>
+                </div>
+                <div className="px-5 py-2 bg-[#1c1917] rounded-full border border-amber-500/20 text-[10px] font-black uppercase text-amber-500 tracking-widest">Under Review</div>
+            </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <StatCard icon={Home} label="Properties" value={stats.total} subtext="+2 this month" color="teal" />
@@ -946,6 +955,22 @@ const LandlordDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [landlordStatus, setLandlordStatus] = useState({ verification_status: 'pending', is_active: true });
     const [aiStatus, setAiStatus] = useState({ online: false, engine: 'Loading...' });
+    const [isDownloading, setIsDownloading] = useState(false);
+
+    const handleDownloadReport = async () => {
+        setIsDownloading(true);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await axios.get('/api/landlord/report/download', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            window.open(response.data.report_url, '_blank');
+        } catch (error) {
+            console.error("Error downloading report:", error);
+        } finally {
+            setIsDownloading(false);
+        }
+    };
 
     const [uploadStep, setUploadStep] = useState(1);
     const [uploadData, setUploadData] = useState({
@@ -971,6 +996,14 @@ const LandlordDashboard = () => {
         if (meta) meta.setAttribute("content", "Manage your property listings, view AI neural validation results, and monitor tenant inquiries in real-time.");
     }, []);
 
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const tab = params.get('tab');
+        if (tab && ['dashboard', 'listings', 'add', 'analytics', 'messages', 'settings'].includes(tab)) {
+            setActiveTab(tab);
+        }
+    }, [location.search]);
+
     const firstName = localStorage.getItem('firstName') || 'Landlord';
     const token = localStorage.getItem('token');
 
@@ -982,6 +1015,11 @@ const LandlordDashboard = () => {
     }, [location.search]);
 
     useEffect(() => {
+        if (!token) {
+            console.log("Waiting for security token...");
+            return;
+        }
+
         fetchDashboardData();
         fetchInquiries();
         fetchLandlordStatus();
@@ -997,9 +1035,10 @@ const LandlordDashboard = () => {
             }
         };
         checkAiStatus();
-    }, []);
+    }, [token]);
 
     const fetchNotifications = async () => {
+        if (!token) return;
         try {
             const response = await axios.get('/api/notifications', {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -1011,6 +1050,7 @@ const LandlordDashboard = () => {
     };
 
     const fetchLandlordStatus = async () => {
+        if (!token) return;
         try {
             const response = await axios.get('/api/landlord/status', {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -1022,6 +1062,7 @@ const LandlordDashboard = () => {
     };
 
     const fetchInquiries = async () => {
+        if (!token) return;
         try {
             const response = await axios.get('/api/landlord/inquiries', {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -1034,6 +1075,7 @@ const LandlordDashboard = () => {
     };
 
     const fetchDashboardData = async () => {
+        if (!token) return;
         setBackendError(false);
         try {
             const response = await axios.get('/api/landlord/listings', {
@@ -1274,7 +1316,17 @@ const LandlordDashboard = () => {
 
                 <div className="max-w-7xl mx-auto">
                     <AnimatePresence mode="wait">
-                        {activeTab === 'dashboard' && <DashboardView landlordStatus={landlordStatus} firstName={firstName} stats={stats} notifications={notifications} setActiveTab={setActiveTab} />}
+                        {activeTab === 'dashboard' && (
+                            <DashboardView 
+                                landlordStatus={landlordStatus} 
+                                firstName={firstName} 
+                                stats={stats} 
+                                notifications={notifications} 
+                                setActiveTab={setActiveTab} 
+                                isDownloading={isDownloading}
+                                handleDownloadReport={handleDownloadReport}
+                            />
+                        )}
                         {activeTab === 'add' && (
                             <AddPropertyView 
                                 uploadStep={uploadStep} 

@@ -15,6 +15,8 @@ from sqlalchemy import func
 
 from . import models, schemas, auth, ai_logic # type: ignore
 from .database import SessionLocal, engine # type: ignore
+from fpdf import FPDF # type: ignore
+from fastapi.responses import Response
 from .recommender import load_data, recommend_houses, add_house, filter_houses, haversine, find_visually_similar, update_house_status # type: ignore
 
 # Create tables
@@ -108,6 +110,21 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     return user
+
+class AdminPDFReport(FPDF):
+    def header(self):
+        self.set_fill_color(28, 25, 23) # Dark stone-900 theme
+        self.rect(0, 0, 210, 40, 'F')
+        self.set_font('Arial', 'B', 24)
+        self.set_text_color(255, 255, 255)
+        self.cell(0, 25, 'NEURAL AUDIT REPORT', 0, 1, 'C')
+        self.set_font('Arial', '', 10)
+        self.cell(0, 5, f'Generated on: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}', 0, 1, 'C')
+
+    def footer(self):
+        self.set_y(-15)
+        self.set_font('Arial', 'I', 8)
+        self.cell(0, 10, f'Page {self.page_no()} | DreamHome Intelligence Core', 0, 0, 'C')
 
 def authorize_roles(allowed_roles: List[str]):
     def decorator(current_user: models.User = Depends(get_current_user)):
@@ -831,11 +848,25 @@ def verify_landlord(user_id: int, status: str, db: Session = Depends(get_db), ad
     return {"message": f"Landlord verification status updated to {status}"}
 
 @app.get("/admin/listings")
-def get_admin_listings(status: Optional[str] = None, db: Session = Depends(get_db), admin: models.User = Depends(authorize_roles(["admin"]))):
+def get_admin_listings(
+    status: Optional[str] = None, 
+    landlord_id: Optional[int] = None,
+    month: Optional[int] = None,
+    year: Optional[int] = None,
+    db: Session = Depends(get_db), 
+    admin: models.User = Depends(authorize_roles(["admin"]))
+):
     try:
         query = db.query(models.Listing)
         if status:
             query = query.filter(models.Listing.status == status)
+        if landlord_id:
+            query = query.filter(models.Listing.landlord_id == landlord_id)
+        if month:
+            # SQLite: strftime('%m', created_at) returns string '01', '02', etc.
+            query = query.filter(func.strftime('%m', models.Listing.created_at) == f"{int(month):02d}")
+        if year:
+            query = query.filter(func.strftime('%Y', models.Listing.created_at) == str(year))
         
         listings = query.order_by(models.Listing.id.desc()).all()
         results = []
@@ -867,6 +898,166 @@ def get_admin_listings(status: Optional[str] = None, db: Session = Depends(get_d
         return results
     except Exception as e:
         print(f"ADMIN LISTINGS ERROR: {e}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/admin/report/pdf")
+def download_admin_report(db: Session = Depends(get_db), admin: models.User = Depends(authorize_roles(["admin"]))):
+    try:
+        pdf = AdminPDFReport()
+        pdf.add_page()
+        
+        # 1. Model Performance Section
+        pdf.ln(20)
+        pdf.set_font('Arial', 'B', 16)
+        pdf.set_text_color(168, 138, 109) # #a88a6d
+        pdf.cell(0, 10, 'I. NEURAL CORE PERFORMANCE', 0, 1)
+        
+        pdf.set_font('Arial', '', 11)
+        pdf.set_text_color(40, 40, 40)
+        history = ai_logic.get_training_history(db)
+        pdf.multi_cell(0, 8, f"Engine: Real-time Convolutional Neural Network\nLatest Training Accuracy: {history['accuracy'][-1]:.2%}\nValidation Accuracy: {history['val_accuracy'][-1]:.2%}\nEpochs completed: {len(history['epochs'])}\nFinal Loss: {history['loss'][-1]:.4f}")
+        
+        # 2. Portfolio Audit
+        pdf.ln(10)
+        pdf.set_font('Arial', 'B', 16)
+        pdf.set_text_color(168, 138, 109)
+        pdf.cell(0, 10, 'II. LANDLORD PORTFOLIO AUDIT', 0, 1)
+        
+        # Table Header
+        pdf.set_fill_color(28, 25, 23)
+        pdf.set_text_color(255, 255, 255)
+        pdf.set_font('Arial', 'B', 10)
+        pdf.cell(60, 10, ' Landlord Name', 1, 0, 'L', True)
+        pdf.cell(70, 10, ' Email', 1, 0, 'L', True)
+        pdf.cell(30, 10, ' Listings', 1, 0, 'C', True)
+        pdf.cell(30, 10, ' Status', 1, 1, 'C', True)
+        
+        # Data rows
+        pdf.set_text_color(0, 0, 0)
+        pdf.set_font('Arial', '', 9)
+        landlords = db.query(models.User).filter(models.User.role == 'landlord').all()
+        for l in landlords:
+            count = db.query(models.Listing).filter(models.Listing.landlord_id == l.id).count()
+            name = f"{l.first_name or ''} {l.last_name or ''}".strip() or "Unnamed"
+            # Encode for Latin-1 to avoid FPDF character errors
+            safe_name = name.encode('latin-1', 'replace').decode('latin-1')
+            safe_email = (l.email or "").encode('latin-1', 'replace').decode('latin-1')
+            
+            pdf.cell(60, 8, f" {safe_name[:25]}", 1)
+            pdf.cell(70, 8, f" {safe_email[:30]}", 1)
+            pdf.cell(30, 8, f" {count}", 1, 0, 'C')
+            pdf.cell(30, 8, f" {l.verification_status or 'pending'}", 1, 1, 'C')
+
+        # 3. Model Confusion / Summary Preview
+        pdf.ln(10)
+        pdf.set_font('Arial', 'B', 14)
+        pdf.cell(0, 10, 'III. ASSET DISTRIBUTION (Neural Breakdown)', 0, 1)
+        pdf.set_font('Arial', '', 9)
+        listings = db.query(models.Listing).all()
+        rooms = {}
+        for lst in listings:
+            imgs = db.query(models.ListingImage).filter(models.ListingImage.listing_id == lst.id).all()
+            for img in imgs:
+                rt = img.room_predicted or "Unknown"
+                rooms[rt] = rooms.get(rt, 0) + 1
+        
+        for r_type, r_count in sorted(rooms.items(), key=lambda x: x[1], reverse=True):
+            pdf.cell(0, 6, f"> {r_type}: {r_count} rooms verified in system catalogue", 0, 1)
+
+        # Output
+        pdf_bytes = bytes(pdf.output())
+        return Response(content=pdf_bytes, media_type="application/pdf", headers={
+            "Content-Disposition": f"attachment; filename=Neural_Audit_Report_{datetime.date.today()}.pdf"
+        })
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/admin/listings/{listing_id}/report/pdf")
+def download_listing_pdf_report(listing_id: int, db: Session = Depends(get_db), admin: models.User = Depends(authorize_roles(["admin"]))):
+    try:
+        listing = db.query(models.Listing).filter(models.Listing.id == listing_id).first()
+        if not listing:
+            raise HTTPException(status_code=404, detail="Listing not found")
+        
+        landlord = db.query(models.User).filter(models.User.id == listing.landlord_id).first()
+        images = db.query(models.ListingImage).filter(models.ListingImage.listing_id == listing_id).all()
+        
+        pdf = AdminPDFReport()
+        pdf.add_page()
+        
+        pdf.ln(20)
+        pdf.set_font('Arial', 'B', 18)
+        pdf.set_text_color(168, 138, 109) # #a88a6d
+        safe_title = str(listing.title or f"Listing #{listing.id}").encode('latin-1', 'replace').decode('latin-1')
+        pdf.cell(0, 10, f'PROPERTY AUDIT: {safe_title[:45]}', 0, 1)
+        
+        pdf.set_font('Arial', 'I', 10)
+        pdf.set_text_color(100, 100, 100)
+        pdf.cell(0, 5, f'Asset UUID: {listing.house_id}', 0, 1)
+        pdf.ln(5)
+        
+        # 1. Asset Details
+        pdf.set_font('Arial', 'B', 12)
+        pdf.set_text_color(40, 40, 40)
+        pdf.cell(0, 10, 'I. PROPERTY SPECIFICATIONS', 0, 1)
+        pdf.set_font('Arial', '', 10)
+        safe_type = str(listing.house_type or "Property").encode('latin-1', 'replace').decode('latin-1')
+        safe_loc = f"{listing.town or 'Unknown'}, {listing.county or 'Kenya'}".encode('latin-1', 'replace').decode('latin-1')
+        price_val = listing.price if listing.price is not None else 0.0
+        area_val = listing.area_sqft if listing.area_sqft is not None else 0
+        pdf.multi_cell(0, 7, f"Type: {safe_type}\nLocation: {safe_loc} (ZIP: {listing.zipcode or '—'})\nPrice: KES {price_val:,.2f}/mo\nDimensions: {area_val} sqft\nStatus: {listing.status.upper()}")
+        
+        # 2. Landlord Info
+        pdf.ln(5)
+        pdf.set_font('Arial', 'B', 12)
+        pdf.cell(0, 10, 'II. OWNER IDENTITY', 0, 1)
+        pdf.set_font('Arial', '', 10)
+        l_name = f"{landlord.first_name} {landlord.last_name}" if landlord else "Unknown"
+        safe_l_name = str(l_name).encode('latin-1', 'replace').decode('latin-1')
+        pdf.multi_cell(0, 7, f"Landlord: {safe_l_name}\nEmail: {landlord.email if landlord else 'N/A'}\nVerification: {landlord.verification_status.upper() if landlord else 'UNKNOWN'}")
+
+        # 3. Neural Analysis
+        pdf.ln(5)
+        pdf.set_font('Arial', 'B', 12)
+        pdf.cell(0, 10, 'III. NEURAL VISION BREAKDOWN', 0, 1)
+        
+        # Table Header
+        pdf.set_fill_color(245, 245, 244) # stone-100
+        pdf.set_font('Arial', 'B', 9)
+        pdf.cell(50, 8, ' Room Type', 1, 0, 'L', True)
+        pdf.cell(50, 8, ' AI Prediction', 1, 0, 'L', True)
+        pdf.cell(40, 8, ' Confidence', 1, 0, 'C', True)
+        pdf.cell(50, 8, ' Status', 1, 1, 'C', True)
+        
+        pdf.set_font('Arial', '', 9)
+        for img in images:
+            room_label = str(img.room_type_label or "Unknown").encode('latin-1', 'replace').decode('latin-1')
+            room_pred = str(img.room_predicted or "Analysis Pending").encode('latin-1', 'replace').decode('latin-1')
+            is_match = (img.room_predicted == img.room_expected) if img.room_predicted and img.room_expected else False
+            
+            pdf.cell(50, 8, f" {room_label[:20]}", 1)
+            pdf.cell(50, 8, f" {room_pred[:20]}", 1)
+            pdf.cell(40, 8, f" {round((img.confidence or 0)*100)}%", 1, 0, 'C')
+            
+            if is_match:
+                pdf.set_text_color(0, 120, 0)
+                status_txt = "VERIFIED"
+            else:
+                pdf.set_text_color(200, 0, 0)
+                status_txt = "CONFLICT"
+                
+            pdf.cell(50, 8, f" {status_txt}", 1, 1, 'C')
+            pdf.set_text_color(0, 0, 0)
+
+        pdf_bytes = bytes(pdf.output())
+        return Response(content=pdf_bytes, media_type="application/pdf", headers={
+            "Content-Disposition": f"attachment; filename=AI_Asset_Report_{listing_id}.pdf"
+        })
+    except Exception as e:
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
@@ -1400,6 +1591,96 @@ def get_user_interactions(
         return [{"id": l.id, "title": l.title, "views": l.views, "house_id": l.house_id} for l in popular]
     
     return []
+
+# --- LANDLORD REPORTS & LISTINGS ---
+@app.get("/admin/landlords/{landlord_id}/listings")
+def get_landlord_listings(
+    landlord_id: int, 
+    month: Optional[int] = None, 
+    year: Optional[int] = None, 
+    db: Session = Depends(get_db), 
+    admin: models.User = Depends(authorize_roles(["admin"]))
+):
+    query = db.query(models.Listing).filter(models.Listing.landlord_id == landlord_id)
+    if month is not None:
+        # SQLite: strftime('%m', created_at) returns string '01', '02', etc.
+        query = query.filter(func.strftime('%m', models.Listing.created_at) == f"{month:02d}")
+    if year is not None:
+        query = query.filter(func.strftime('%Y', models.Listing.created_at) == str(year))
+    
+    listings = query.order_by(models.Listing.id.desc()).all()
+    results = []
+    for l in listings:
+        res = schemas.ListingResponse.from_orm(l).dict()
+        results.append(res)
+    return results
+
+@app.get("/admin/landlords/{landlord_id}/report")
+def download_landlord_report(
+    landlord_id: int, 
+    month: Optional[int] = None, 
+    year: Optional[int] = None, 
+    db: Session = Depends(get_db), 
+    admin: models.User = Depends(authorize_roles(["admin"]))
+):
+    query = db.query(models.ListingImage).join(models.Listing).filter(models.Listing.landlord_id == landlord_id)
+    if month is not None:
+        query = query.filter(func.strftime('%m', models.Listing.created_at) == f"{month:02d}")
+    if year is not None:
+        query = query.filter(func.strftime('%Y', models.Listing.created_at) == str(year))
+    
+    images = query.all()
+    results = []
+    for img in images:
+        results.append({
+            "Listing ID": img.listing_id,
+            "Listing Title": img.listing.title,
+            "Image URL": img.image_url,
+            "Room Expected": img.room_expected,
+            "Room Predicted": img.room_predicted,
+            "Confidence": f"{img.confidence * 100:.2f}%" if img.confidence else "0%",
+            "Explanation": img.model_explanation,
+            "Date": img.created_at.strftime("%Y-%m-%d %H:%M:%S") if img.created_at else ""
+        })
+    import pandas as pd
+    df = pd.DataFrame(results)
+    report_name = f"landlord_{landlord_id}_report_{uuid.uuid4().hex}.xlsx"
+    report_path = os.path.join(DOCS_DIR, report_name)
+    df.to_excel(report_path, index=False)
+    return {"report_url": f"http://127.0.0.1:8000/docs/{report_name}"}
+
+@app.get("/landlord/report/download")
+def download_my_report(
+    month: Optional[int] = None, 
+    year: Optional[int] = None, 
+    db: Session = Depends(get_db), 
+    current_user: models.User = Depends(authorize_roles(["landlord", "admin"]))
+):
+    query = db.query(models.ListingImage).join(models.Listing).filter(models.Listing.landlord_id == current_user.id)
+    if month is not None:
+        query = query.filter(func.strftime('%m', models.Listing.created_at) == f"{month:02d}")
+    if year is not None:
+        query = query.filter(func.strftime('%Y', models.Listing.created_at) == str(year))
+    
+    images = query.all()
+    results = []
+    for img in images:
+        results.append({
+            "Listing ID": img.listing_id,
+            "Listing Title": img.listing.title,
+            "Image URL": img.image_url,
+            "Room Expected": img.room_expected,
+            "Room Predicted": img.room_predicted,
+            "Confidence": f"{img.confidence * 100:.2f}%" if img.confidence else "0%",
+            "Explanation": img.model_explanation,
+            "Date": img.created_at.strftime("%Y-%m-%d %H:%M:%S") if img.created_at else ""
+        })
+    import pandas as pd
+    df = pd.DataFrame(results)
+    report_name = f"my_report_{uuid.uuid4().hex}.xlsx"
+    report_path = os.path.join(DOCS_DIR, report_name)
+    df.to_excel(report_path, index=False)
+    return {"report_url": f"http://127.0.0.1:8000/docs/{report_name}"}
 
 if __name__ == "__main__":
     import uvicorn # type: ignore

@@ -14,6 +14,17 @@ const STATUS_CONFIG = {
     rejected: { label: 'Rejected', icon: ShieldX,      color: 'text-red-400',     bg: 'bg-red-400/10',     border: 'border-red-400/20',     dot: 'bg-red-400'    },
 };
 
+const getProxyUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('http://127.0.0.1:8000')) {
+        return url.replace('http://127.0.0.1:8000', '/api');
+    }
+    if (url.startsWith('/')) {
+        return `/api${url}`;
+    }
+    return url;
+};
+
 const VerificationBadge = ({ status }) => {
     const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
     const Icon = cfg.icon;
@@ -312,9 +323,7 @@ const DocumentCard = ({ label, path, icon: Icon, isImage = false }) => {
         </div>
     );
 
-    const fullUrl = path?.startsWith('http') 
-        ? path 
-        : `http://127.0.0.1:8000${path?.startsWith('/') ? '' : '/docs/'}${path}`;
+    const fullUrl = getProxyUrl(path);
     
     return (
         <div className="group relative p-4 rounded-2xl border border-stone-800 bg-[#141211] hover:border-[#a88a6d]/50 transition-all flex flex-col gap-3">
@@ -386,7 +395,7 @@ const LandlordListingsPreview = ({ landlordId }) => {
                         <div className="flex items-center gap-3">
                             <div className="w-14 h-12 bg-stone-800 rounded-xl overflow-hidden border border-stone-700 shrink-0">
                                 {l.image_url
-                                    ? <img src={l.image_url} alt="" className="w-full h-full object-cover" />
+                                    ? <img src={getProxyUrl(l.image_url)} alt="" className="w-full h-full object-cover" />
                                     : <div className="w-full h-full flex items-center justify-center"><Home size={14} className="text-stone-600" /></div>
                                 }
                             </div>
@@ -404,7 +413,7 @@ const LandlordListingsPreview = ({ landlordId }) => {
                         
                         <div className="grid grid-cols-2 gap-2">
                             <a 
-                                href={`http://127.0.0.1:8000${l.legal_docs}`} 
+                                href={getProxyUrl(l.legal_docs)} 
                                 target="_blank" 
                                 rel="noreferrer"
                                 className="flex items-center justify-center gap-2 py-2 bg-stone-900 border border-stone-800 rounded-lg text-[9px] font-black text-stone-400 hover:text-white hover:border-[#a88a6d] transition-all"
@@ -412,7 +421,7 @@ const LandlordListingsPreview = ({ landlordId }) => {
                                 <FileText size={12} /> Ownership
                             </a>
                             <a 
-                                href={`http://127.0.0.1:8000${l.identity_docs}`} 
+                                href={getProxyUrl(l.identity_docs)} 
                                 target="_blank" 
                                 rel="noreferrer"
                                 className="flex items-center justify-center gap-2 py-2 bg-stone-900 border border-stone-800 rounded-lg text-[9px] font-black text-stone-400 hover:text-white hover:border-[#a88a6d] transition-all"

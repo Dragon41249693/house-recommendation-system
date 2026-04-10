@@ -28,6 +28,17 @@ import {
     Shield
 } from 'lucide-react';
 
+const getProxyUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('http://127.0.0.1:8000')) {
+        return url.replace('http://127.0.0.1:8000', '/api');
+    }
+    if (url.startsWith('/')) {
+        return `/api${url}`;
+    }
+    return url;
+};
+
 const AiDashboard = () => {
     const [metrics, setMetrics] = useState(null);
     const [predictions, setPredictions] = useState([]);
@@ -279,7 +290,7 @@ const AiDashboard = () => {
                                 {latestUnseen ? (
                                     <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6">
                                         <div className="relative group/img">
-                                            <img src={latestUnseen.image_url} alt="Inference" className="w-full h-48 object-cover rounded-[2rem] border border-white/5 shadow-2xl group-hover:scale-105 transition-all duration-700" />
+                                            <img src={getProxyUrl(latestUnseen.image_url)} alt="Inference" className="w-full h-48 object-cover rounded-[2rem] border border-white/5 shadow-2xl group-hover:scale-105 transition-all duration-700" />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6 rounded-[2rem]">
                                                 <p className="text-[10px] font-black uppercase text-[#8B5FBF] tracking-[0.2em] mb-1">AI Decision</p>
                                                 <p className="text-3xl font-black uppercase italic italic">{latestUnseen.prediction}</p>
@@ -356,7 +367,7 @@ const AiDashboard = () => {
                                         <td className="px-12 py-8">
                                             <div className="relative w-28 h-20 rounded-2xl overflow-hidden shadow-sm">
                                                 <img 
-                                                    src={p.image.startsWith('http') ? p.image : `http://127.0.0.1:8000${p.image}`} 
+                                                    src={getProxyUrl(p.image)} 
                                                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                                                 />
                                                 <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl" />

@@ -28,39 +28,92 @@ const ConfidencePill = ({ value }) => {
     );
 };
 
+const getProxyUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('http://127.0.0.1:8000')) {
+        return url.replace('http://127.0.0.1:8000', '/api');
+    }
+    if (url.startsWith('/')) {
+        return `/api${url}`;
+    }
+    return url;
+};
+
 const ListingModeration = () => {
     const navigate = useNavigate();
     const [listings, setListings] = useState([]);
     const [filterStatus, setFilterStatus] = useState('pending');
+    const [landlords, setLandlords] = useState([]);
+    const [selectedLandlord, setSelectedLandlord] = useState('');
+    const [selectedMonth, setSelectedMonth] = useState('');
+    const [selectedYear, setSelectedYear] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [expandedId, setExpandedId] = useState(null);
 
     useEffect(() => {
-        const fetchListings = async () => {
-            setLoading(true);
-            setError(null);
+        const fetchLandlords = async () => {
             const token = localStorage.getItem('admin_token');
-            if (!token) return navigate('/login');
             try {
-                const response = await axios.get(`/api/admin/listings?status=${filterStatus}`, {
+                const res = await axios.get('/api/admin/landlords', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-                setListings(response.data);
-            } catch (err) {
-                console.error('Failed to fetch listings:', err.response?.data || err.message);
-                if (err.response?.status === 401) {
-                    localStorage.clear();
-                    navigate('/login');
-                } else {
-                    setError('Server error: Could not load listings. Please ensure the backend is running and try again.');
-                }
-            } finally {
-                setLoading(false);
-            }
+                setLandlords(res.data);
+            } catch (err) { console.error("Failed to fetch landlords", err); }
         };
+        fetchLandlords();
+    }, []);
+
+    const fetchListings = async () => {
+        setLoading(true);
+        setError(null);
+        const token = localStorage.getItem('admin_token');
+        if (!token) return navigate('/login');
+        try {
+            let url = `/api/admin/listings?status=${filterStatus}`;
+            if (selectedLandlord) url += `&landlord_id=${selectedLandlord}`;
+            if (selectedMonth) url += `&month=${selectedMonth}`;
+            if (selectedYear) url += `&year=${selectedYear}`;
+
+            const response = await axios.get(url, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            setListings(response.data);
+        } catch (err) {
+            console.error('Failed to fetch listings:', err.response?.data || err.message);
+            if (err.response?.status === 401) {
+                localStorage.clear();
+                navigate('/login');
+            } else {
+                setError('Server error: Could not load listings.');
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
         fetchListings();
-    }, [filterStatus, navigate]);
+    }, [filterStatus, selectedLandlord, selectedMonth, selectedYear, navigate]);
+
+    const downloadReport = async () => {
+        const token = localStorage.getItem('admin_token');
+        try {
+            const response = await axios.get('/api/admin/report/pdf', {
+                headers: { 'Authorization': `Bearer ${token}` },
+                responseType: 'blob'
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Neural_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (err) {
+            alert("Failed to generate audit report.");
+        }
+    };
 
     const handleAction = async (id, action) => {
         const token = localStorage.getItem('admin_token');
@@ -107,6 +160,64 @@ const ListingModeration = () => {
                     <p className="text-[11px] font-bold text-stone-500 uppercase tracking-widest mt-1">
                         Review, approve, and analyse every property submission
                     </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                    {/* Landlord Filter */}
+                    <div className="flex flex-col gap-1.5">
+                        <span className="text-[9px] font-black text-stone-600 uppercase tracking-widest ml-1">Portfolio</span>
+                        <select 
+                            value={selectedLandlord}
+                            onChange={(e) => setSelectedLandlord(e.target.value)}
+                            className="bg-[#1c1917] border border-[#292524] text-stone-300 text-[10px] font-black uppercase tracking-wider rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#a88a6d]/30 transition-all min-w-[160px]"
+                        >
+                            <option value="">All Landlords</option>
+                            {landlords.map(l => (
+                                <option key={l.id} value={l.id}>
+                                    {l.first_name ? `${l.first_name} ${l.last_name || ''}` : l.email}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Month Filter */}
+                    <div className="flex flex-col gap-1.5">
+                        <span className="text-[9px] font-black text-stone-600 uppercase tracking-widest ml-1">Temporal Audit</span>
+                        <div className="flex gap-2">
+                            <select 
+                                value={selectedMonth}
+                                onChange={(e) => setSelectedMonth(e.target.value)}
+                                className="bg-[#1c1917] border border-[#292524] text-stone-300 text-[10px] font-black uppercase tracking-wider rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#a88a6d]/30 transition-all"
+                            >
+                                <option value="">Month</option>
+                                {Array.from({length: 12}, (_, i) => (
+                                    <option key={i+1} value={i+1}>{new Date(0, i).toLocaleString('en', {month: 'long'})}</option>
+                                ))}
+                            </select>
+                            <select 
+                                value={selectedYear}
+                                onChange={(e) => setSelectedYear(e.target.value)}
+                                className="bg-[#1c1917] border border-[#292524] text-stone-300 text-[10px] font-black uppercase tracking-wider rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#a88a6d]/30 transition-all"
+                            >
+                                <option value="">Year</option>
+                                {[2024, 2025, 2026].map(y => (
+                                    <option key={y} value={y}>{y}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Report Export */}
+                    <div className="flex flex-col gap-1.5">
+                        <span className="text-[9px] font-black text-stone-600 uppercase tracking-widest ml-1">Exports</span>
+                        <button
+                            onClick={downloadReport}
+                            className="flex items-center gap-2 px-6 py-3 bg-[#a88a6d]/10 text-[#a88a6d] border border-[#a88a6d]/20 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#a88a6d] hover:text-white transition-all shadow-lg"
+                        >
+                            <BarChart2 size={14} />
+                            Neural Audit PDF
+                        </button>
+                    </div>
                 </div>
 
                 {/* Filter Tabs */}
@@ -354,7 +465,7 @@ const ListingModeration = () => {
                                                         return (
                                                             <div key={idx} className="bg-[#0c0a09] rounded-2xl overflow-hidden border border-stone-800">
                                                                 <div className="relative aspect-video">
-                                                                    <img src={img.image_url} className="w-full h-full object-cover" alt="" />
+                                                                    <img src={getProxyUrl(img.image_url)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={listing.title} />
                                                                     <div className={`absolute top-0 left-0 right-0 h-0.5 ${isMatch ? 'bg-emerald-500' : 'bg-red-500'}`} />
                                                                 </div>
                                                                 <div className="p-3 space-y-1.5">

@@ -7,3 +7,5 @@ python-multipart
 sqlalchemy
 passlib[bcrypt]
 python-jose[cryptography]
+openpyxl
+fpdf2

@@ -45,7 +45,7 @@ function App() {
               path="/upload"
               element={
                 <ProtectedRoute allowedRoles={['landlord', 'admin']}>
-                  <Upload />
+                  <Navigate to="/dashboard/landlord?tab=add" replace />
                 </ProtectedRoute>
               }
             />
