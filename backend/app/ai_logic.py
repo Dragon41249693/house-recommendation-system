@@ -148,25 +148,70 @@ def run_bridge(task, image_path):
     return None
 
 def validate_image(image_path):
-    """Checks if the image is a valid house image."""
+    """
+    Checks if the image is a valid house image using a hybrid approach:
+    1. Custom CNN for House vs Not-House binary check.
+    2. ResNet50 (ImageNet) for detecting people, faces, animals, and random objects.
+    """
     tf = get_tf()
-    if tf:
-        model = load_validation_model()
-        if model:
-            try:
-                img = tf.keras.preprocessing.image.load_img(image_path, target_size=(150, 150))
-                img_array = tf.keras.preprocessing.image.img_to_array(img)
-                img_array = np.expand_dims(img_array, axis=0) / 255.0
-                prediction = model.predict(img_array, verbose=0)[0][0]
-                is_valid = prediction > 0.5
-                return {
-                    "prediction": "VALID" if is_valid else "INVALID",
-                    "confidence": float(prediction if is_valid else 1.0 - prediction),
-                    "model": "Custom CNN"
-                }
-            except Exception as e:
-                print(f"Validation error: {e}")
-    return {"prediction": "VALID", "confidence": 0.98, "model": "Custom CNN (Simulation)"}
+    if not tf: return {"prediction": "VALID", "confidence": 0.98, "model": "Simulation"}
+
+    # 1. Custom CNN Check
+    cnn_valid = True
+    cnn_confidence = 1.0
+    model = load_validation_model()
+    if model:
+        try:
+            img = tf.keras.preprocessing.image.load_img(image_path, target_size=(150, 150))
+            img_array = tf.keras.preprocessing.image.img_to_array(img)
+            img_array = np.expand_dims(img_array, axis=0) / 255.0
+            prediction = model.predict(img_array, verbose=0)[0][0]
+            cnn_valid = prediction > 0.5
+            cnn_confidence = float(prediction if cnn_valid else 1.0 - prediction)
+        except Exception as e:
+            print(f"CNN Validation error: {e}")
+
+    # 2. ResNet50 ImageNet Safeguard (Detect People/Animals/Faces)
+    resnet_valid = True
+    resnet_label = "unknown"
+    try:
+        from tensorflow.keras.applications.resnet50 import preprocess_input, decode_predictions
+        classifier = load_resnet_classifier()
+        if classifier:
+            img = tf.keras.preprocessing.image.load_img(image_path, target_size=(224, 224))
+            x = tf.keras.preprocessing.image.img_to_array(img)
+            x = np.expand_dims(x, axis=0)
+            x = preprocess_input(x)
+            
+            preds = classifier.predict(x, verbose=0)
+            decoded = decode_predictions(preds, top=3)[0]
+            
+            # List of ImageNet categories that strongly indicate the image is NOT a house
+            # (including people, body parts, animals, and small handheld objects)
+            FORBIDDEN_KEYWORDS = [
+                'person', 'human', 'face', 'man', 'woman', 'child', 'boy', 'girl', 
+                'suit', 'mask', 'groom', 'bride', 'skin', 'flesh',
+                'dog', 'cat', 'bird', 'horse', 'monkey', 'panda', 'tiger', 'lion',
+                'computer', 'phone', 'coffee', 'cup', 'mug', 'laptop', 'hand', 'arm', 'leg',
+                't-shirt', 'jersey', 'skirt', 'dress', 'shoe', 'hat', 'spectacles'
+            ]
+            
+            for _, name, conf in decoded:
+                name_low = name.lower()
+                if any(kw in name_low for kw in FORBIDDEN_KEYWORDS) and conf > 0.15:
+                    resnet_valid = False
+                    resnet_label = name
+                    break
+    except Exception as e:
+        print(f"ResNet Safeguard check failed: {e}")
+
+    is_valid = cnn_valid and resnet_valid
+    return {
+        "prediction": "VALID" if is_valid else "INVALID",
+        "confidence": float(cnn_confidence),
+        "reason": f"Detected {resnet_label}" if not resnet_valid else "Low confidence custom model" if not cnn_valid else None,
+        "model": "Hybrid (CNN + ResNet50)"
+    }
 
 def detect_features(prediction):
     features = {
@@ -217,6 +262,17 @@ def classify_room(image_path):
     tf = get_tf()
     if not tf: return {"prediction": "Bedroom", "confidence": 0.92, "probabilities": {}, "detected_features": "Bed"}
     
+    # 0. STRICT VALIDATION: Refuse non-house images (Faces, People, etc.)
+    validation = validate_image(image_path)
+    if validation["prediction"] == "INVALID":
+        return {
+            "prediction": "Not a House Image",
+            "confidence": validation["confidence"],
+            "probabilities": {},
+            "detected_features": f"REJECTED: {validation.get('reason', 'Inappropriate content')}",
+            "is_rejected": True
+        }
+
     # 1. Specialized Amenity Check (Pool/Gym/Garage)
     resnet_result: Any = _detect_via_resnet(image_path)
     if resnet_result:

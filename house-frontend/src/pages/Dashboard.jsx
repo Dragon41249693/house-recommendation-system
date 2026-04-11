@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Home, Clock, CheckCircle, AlertCircle, Plus, MapPin, Heart, Sparkles, Zap, Shield, Search, Download, Calendar, Filter, User as UserIcon, FileSpreadsheet } from 'lucide-react';
+import { Home, Clock, CheckCircle, AlertCircle, Plus, MapPin, Heart, Sparkles, Zap, Shield, Search, Download, Calendar, Filter, User as UserIcon, FileSpreadsheet, Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import HouseCard from '../components/HouseCard';
@@ -593,10 +593,9 @@ const Dashboard = () => {
                         </div>
                     </div>
                 </div>
-            )}
-</div>
-            )}
-        </div>
+            </div>
+        )}
+    </div>
     );
 };
 
